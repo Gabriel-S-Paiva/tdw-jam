@@ -109,5 +109,11 @@ export function createScene(container) {
   window.addEventListener('resize', fit);
   fit();
 
-  return { renderer, scene, camera, frame, setDrift, shakeCamera, update, reduceMotion };
+  // Cor de fundo e do nevoeiro de cada zona.
+  function setTheme(color) {
+    scene.background.setHex(color);
+    scene.fog.color.setHex(color);
+  }
+
+  return { renderer, scene, camera, frame, setDrift, shakeCamera, setTheme, update, reduceMotion };
 }

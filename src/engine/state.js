@@ -66,6 +66,13 @@ export class Session {
     return true;
   }
 
+  // Aplica um estado inteiro de uma vez (usado por "Avançar"); também se pode desfazer.
+  apply(next) {
+    this.history.push(this.state);
+    this.state = next;
+    return true;
+  }
+
   undo() {
     if (!this.history.length) return false;
     this.state = this.history.pop();

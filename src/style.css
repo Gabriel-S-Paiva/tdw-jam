@@ -230,6 +230,29 @@ html, body {
   border-radius: 999px;
 }
 
+/* Botão "Avançar nível": só aparece depois de algum tempo preso no mesmo nível. */
+.hud-skip {
+  pointer-events: auto;
+  cursor: pointer;
+  height: 48px;
+  padding: 0 20px;
+  font: 600 0.8rem var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(20, 24, 33, 0.72);
+  border: 1px solid rgba(0, 204, 255, 0.55);
+  border-radius: 999px;
+  animation: rise 0.5s ease both;
+}
+
+.hud-skip:hover { background: rgba(0, 204, 255, 0.12); }
+
+.hud-skip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .hud-btn {
   width: 48px;
   height: 48px;

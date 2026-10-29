@@ -81,11 +81,14 @@ export const materials = {
   }),
   focus: new THREE.MeshBasicMaterial({ color: COLORS.focus, transparent: true, opacity: 0.9, depthTest: false }),
   hover: new THREE.MeshBasicMaterial({ color: COLORS.focus, transparent: true, opacity: 0.45, depthTest: false }),
+  hint: new THREE.MeshBasicMaterial({ color: 0x00ccff, transparent: true, opacity: 0.9, depthTest: false }),
   prismCrystal: new THREE.MeshStandardMaterial({
     color: 0xe6f0ff, roughness: 0.1, metalness: 0.1, emissive: 0x7fa8d8, emissiveIntensity: 0.8,
     transparent: true, opacity: 0.85, flatShading: true,
   }),
-  rail: new THREE.MeshStandardMaterial({ color: 0x1a1d23, roughness: 0.6, metalness: 0.4 }),
+  // Carril: metal claro com uma linha de luz por cima, para se ver em qualquer zona.
+  rail: new THREE.MeshStandardMaterial({ color: 0x7d889c, roughness: 0.35, metalness: 0.7 }),
+  railGlow: new THREE.MeshBasicMaterial({ color: 0x00ccff, transparent: true, opacity: 0.9 }),
   wave: new THREE.MeshBasicMaterial({
     color: COLORS.amber, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false,
   }),

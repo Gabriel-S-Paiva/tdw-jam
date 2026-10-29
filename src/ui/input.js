@@ -44,6 +44,8 @@ export function bindInput(canvas, actions) {
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
       actions.activateSelected();
+    } else if (e.key === 'h' || e.key === 'H') {
+      actions.hint();
     } else if (e.key === 'z' || e.key === 'Z') {
       actions.undo();
     } else if (e.key === 'r' || e.key === 'R') {

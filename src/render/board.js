@@ -3,9 +3,11 @@ import { materials, crystalMaterial, portalMaterials, COLORS } from './materials
 import { DX, DY } from '../engine/dirs.js';
 import { positionOf } from '../engine/level.js';
 import { rotationSteps } from '../engine/rules.js';
+import { zoneStyle } from './zones.js';
 
 export const BEAM_Y = 0.45;
 const QUARTER = Math.PI / 2;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Grelha (x, y) → mundo (x, z), com o tabuleiro centrado na origem.
 export function cellToWorld(level, x, y, out = new THREE.Vector3()) {
@@ -72,8 +74,12 @@ const geo = {
   gate: new THREE.BoxGeometry(0.34, 0.5, 0.06),
   rail: new THREE.BoxGeometry(1, 0.03, 0.16),
   railCap: new THREE.BoxGeometry(0.22, 0.06, 0.22),
+  railStrip: new THREE.BoxGeometry(1, 0.012, 0.045),
+  railCapGlow: new THREE.BoxGeometry(0.1, 0.012, 0.1),
   focus: new THREE.RingGeometry(0.5, 0.57, 48),
   hover: new THREE.RingGeometry(0.46, 0.5, 48),
+  hint: new THREE.RingGeometry(0.4, 0.5, 48),
+  hintTarget: new THREE.RingGeometry(0.12, 0.2, 4),
   wave: new THREE.RingGeometry(0.9, 1, 64),
 };
 
@@ -283,11 +289,18 @@ function buildRail(level, piece) {
   bar.position.copy(a).add(b).multiplyScalar(0.5);
   bar.position.y = 0.005;
   if (a.x === b.x) bar.rotation.y = QUARTER;
-  g.add(bar);
+  const strip = new THREE.Mesh(geo.railStrip, materials.railGlow);
+  strip.scale.x = len;
+  strip.position.copy(bar.position);
+  strip.position.y = 0.026;
+  strip.rotation.y = bar.rotation.y;
+  g.add(bar, strip);
   for (const p of [a, b]) {
     const cap = mesh(geo.railCap, materials.rail, { cast: false });
     cap.position.set(p.x, 0.02, p.z);
-    g.add(cap);
+    const dot = new THREE.Mesh(geo.railCapGlow, materials.railGlow);
+    dot.position.set(p.x, 0.056, p.z);
+    g.add(cap, dot);
   }
   return g;
 }
@@ -297,16 +310,43 @@ export function createBoard(level, initial) {
   const root = new THREE.Group();
   const views = new Map();
 
+  const style = zoneStyle(level.zone);
+  const tiles = [];
   const edges = new THREE.EdgesGeometry(geo.tile);
   for (let y = 0; y < level.height; y++) {
     for (let x = 0; x < level.width; x++) {
       if (!level.floor[y][x]) continue;
-      const tile = mesh(geo.tile, materials.floor, { cast: false });
+      const floorMat = style.floors[Math.floor(hash(x + 7, y + 3) * style.floors.length)];
+      // Com onda de luz, cada laje tem o seu material para acender na sua vez.
+      const tile = mesh(geo.tile, style.wave ? floorMat.clone() : floorMat, { cast: false });
       cellToWorld(level, x, y, tile.position);
       tile.position.y = -0.2 - hash(x, y) * 0.05;
-      tile.add(new THREE.LineSegments(edges, materials.floorEdge));
+      tile.add(new THREE.LineSegments(edges, style.edge));
       root.add(tile);
+      tiles.push(tile);
     }
+  }
+
+  // 3.º ano: partículas de luz a subir devagar à volta do tabuleiro.
+  let particles = null;
+  if (style.particles) {
+    const n = 60;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * (level.width + 2);
+      pos[i * 3 + 1] = Math.random() * 3;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * (level.height + 2);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    particles = new THREE.Points(
+      g,
+      new THREE.PointsMaterial({
+        color: 0x00ccff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.35,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }),
+    );
+    root.add(particles);
   }
 
   const pairs = [...new Set(level.pieces.filter((p) => p.type === 'portal').map((p) => [p.id, p.pair].sort().join()))];
@@ -327,6 +367,15 @@ export function createBoard(level, initial) {
       view.userData.angle = dirAngle(view.userData.rot);
       view.userData.pivot.rotation.y = view.userData.angle;
     }
+    if (piece.type === 'block') {
+      // Os blocos seguem o material da zona; no 1.º ano ficam contornados, como num esboço.
+      view.traverse((m) => {
+        if (m.isMesh && m.material === materials.block) {
+          m.material = style.block;
+          if (style.blockEdges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), style.blockEdges));
+        }
+      });
+    }
     root.add(view);
     views.set(piece.id, view);
     if (piece.rail) root.add(buildRail(level, piece));
@@ -346,6 +395,18 @@ export function createBoard(level, initial) {
   hover.visible = false;
   root.add(hover);
   let hoverId = null;
+
+  // Dica: anel ciano a pulsar na peça e, para peças em carril, uma marca na casa de destino.
+  const hint = new THREE.Mesh(geo.hint, materials.hint);
+  hint.rotation.x = -Math.PI / 2;
+  hint.renderOrder = 11;
+  hint.visible = false;
+  const hintTarget = new THREE.Mesh(geo.hintTarget, materials.hint);
+  hintTarget.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
+  hintTarget.renderOrder = 11;
+  hintTarget.visible = false;
+  root.add(hint, hintTarget);
+  let hintId = null;
 
   const waves = [];
 
@@ -387,6 +448,13 @@ export function createBoard(level, initial) {
     focus.visible = !!focusId;
   }
 
+  function setHint(id, cell = null) {
+    hintId = id && views.has(id) ? id : null;
+    hint.visible = !!hintId;
+    hintTarget.visible = !!(hintId && cell);
+    if (cell) cellToWorld(level, cell.x, cell.y, hintTarget.position).setY(0.04);
+  }
+
   function setHover(id) {
     hoverId = id && views.has(id) && id !== focusId ? id : null;
     hover.visible = !!hoverId;
@@ -415,6 +483,21 @@ export function createBoard(level, initial) {
 
   function update(dt, t) {
     const k = 1 - Math.exp(-dt * 14);
+    if (style.wave) {
+      // Os circuitos pulsam devagar, numa onda suave que atravessa o tabuleiro.
+      for (const tile of tiles) {
+        const phase = reduceMotion.matches ? 0 : t * 0.9 + (tile.position.x + tile.position.z) * 0.35;
+        tile.material.emissiveIntensity = 0.25 + (0.5 + 0.5 * Math.sin(phase)) * 0.35;
+      }
+    }
+    if (particles) {
+      const p = particles.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i) + dt * 0.25;
+        p.setY(i, y > 3 ? 0 : y);
+      }
+      p.needsUpdate = true;
+    }
     for (const view of views.values()) {
       const { pivot, crystal, light, spin, disc, target } = view.userData;
       if (target) view.position.lerp(target, 1 - Math.exp(-dt * 12));
@@ -456,6 +539,13 @@ export function createBoard(level, initial) {
         waves.splice(i, 1);
       }
     }
+    if (hintId) {
+      const v = views.get(hintId);
+      const pulse = 0.5 + Math.sin(t * 5) * 0.5;
+      hint.position.set(v.position.x, 0.04, v.position.z);
+      hint.scale.setScalar(1 + pulse * 0.12);
+      materials.hint.opacity = 0.55 + pulse * 0.4;
+    }
     if (hoverId) {
       const v = views.get(hoverId);
       hover.position.set(v.position.x, 0.03, v.position.z);
@@ -467,5 +557,5 @@ export function createBoard(level, initial) {
     }
   }
 
-  return { root, box, pickables, setState, preview, setFocus, setHover, flash, update };
+  return { root, box, style, pickables, setState, preview, setFocus, setHover, setHint, flash, update };
 }

@@ -5,6 +5,11 @@
     "menuLabel": "Menu principal",
     "undo": "Desfazer (Z)",
     "reset": "Reiniciar (R)",
+    "hint": "Dica (H)",
+    "hintRotateOne": "Roda esta peça uma vez.",
+    "hintRotateMany": "Roda esta peça {n} vezes.",
+    "hintSlide": "Desliza esta peça até à marca.",
+    "skip": "Avançar nível",
     "sound": "Som",
     "soundMusic": "Música de fundo",
     "soundAll": "Todo o som",
@@ -48,7 +53,8 @@
           "O prisma divide a luz em dois feixes, um para cada lado.",
           "Um portal envia a luz para o portal do mesmo par, que tem a mesma cor e a mesma forma.",
           "Uma torre com portão só acende se a luz chegar por esse lado.",
-          "No teclado: setas para escolher a peça, Espaço para a rodar ou deslizar, Z para desfazer e R para reiniciar."
+          "No teclado: setas para escolher a peça, Espaço para a rodar ou deslizar, Z para desfazer, R para reiniciar e H para pedir uma dica.",
+          "Se ficares preso, o botão da lâmpada mostra a próxima peça a mexer. Ao fim de 3 minutos num nível, também podes avançar."
         ]
       },
       {
@@ -95,6 +101,7 @@
     "02": {
       "name": "Desenvolvimento",
       "caption": "1.º ano · 1.º semestre",
+      "tip": "Os blocos travam a luz. Os espelhos de base quadrada não rodam.",
       "towers": {
         "t1": "Aprendes a construir páginas web."
       }
@@ -102,6 +109,7 @@
     "03": {
       "name": "Dois caminhos",
       "caption": "1.º ano · 2.º semestre",
+      "tip": "Uma torre com portão só acende se a luz chegar por esse lado.",
       "towers": {
         "t1": "Desenhas os ecrãs e os botões de uma aplicação.",
         "t2": "Crias ambientes virtuais interativos."
@@ -118,6 +126,7 @@
     "05": {
       "name": "Bifurcação",
       "caption": "2.º ano · 1.º semestre",
+      "tip": "O prisma divide a luz em dois. Roda-o para mudar o lado por onde a recebe.",
       "towers": {
         "t1": "Constróis a parte de um site que as pessoas veem.",
         "t2": "Estudas como tornar um site fácil de usar."
@@ -135,6 +144,7 @@
     "07": {
       "name": "Passagem",
       "caption": "2.º ano · 2.º semestre",
+      "tip": "A luz que entra num portal sai pelo outro do mesmo par.",
       "towers": {
         "t1": "Programas o lado de um site que não se vê.",
         "t2": "Há uma cadeira só para fazer jogos para a web."
@@ -152,6 +162,7 @@
     "09": {
       "name": "Deslize",
       "caption": "3.º ano · 1.º semestre",
+      "tip": "As peças com setas deslizam: arrasta-as ao longo do carril.",
       "towers": {
         "t1": "Crias aplicações para telemóvel.",
         "t2": "Usas inteligência artificial nos teus projetos."

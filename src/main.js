@@ -10,7 +10,9 @@ import { pickPiece, pickGround } from './render/picking.js';
 import { createHud } from './ui/hud.js';
 import { bindInput } from './ui/input.js';
 import { createAudio } from './audio/audio.js';
-import curso from './content/index.js';
+import curso, { format } from './content/index.js';
+import solucoes from './solucoes.json';
+import { rotationSteps } from './engine/rules.js';
 
 const levelDefs = Object.entries(import.meta.glob('./levels/*.json', { eager: true, import: 'default' }))
   .sort(([a], [b]) => a.localeCompare(b))
@@ -42,6 +44,8 @@ const soundState = () => ({ all: !audio.muted, music: !audio.musicMuted });
 const hud = createHud(app, {
   onUndo: () => act(() => session.undo(), audio.undo),
   onReset: () => act(() => session.reset(), audio.reset),
+  onHint: () => showHint(),
+  onSkip: () => skipLevel(),
   onMenu: () => openMenu(),
   onNavigate: () => audio.hover(),
   onSound: (kind) => {
@@ -57,13 +61,33 @@ document.addEventListener('click', (e) => {
 
 const content = () => curso.levels[level.id] ?? { towers: {} };
 
+// Progresso guardado no browser: o nível onde o jogador ia. Sem armazenamento, o jogo funciona na mesma.
+const SAVE_KEY = 'sinal-progresso';
+function readProgress() {
+  try {
+    const i = Number(localStorage.getItem(SAVE_KEY));
+    return Number.isInteger(i) && i > 0 && i < levelDefs.length ? i : 0;
+  } catch {
+    return 0;
+  }
+}
+function saveProgress(i) {
+  try {
+    localStorage.setItem(SAVE_KEY, String(i));
+  } catch {
+    // Modo privado ou armazenamento bloqueado: o progresso vale só para esta sessão.
+  }
+}
+
 function load(i) {
+  saveProgress(i);
   if (board) scene.remove(board.root, beam.root);
   index = i;
   level = loadLevel(levelDefs[i]);
   session = new Session(level);
   board = createBoard(level, session.state);
-  beam = createBeamView(level);
+  beam = createBeamView(level, { packets: board.style.packets });
+  view.setTheme(board.style.background);
   scene.add(board.root, beam.root);
   view.frame(board.box);
   lit = new Set();
@@ -74,6 +98,8 @@ function load(i) {
   board.setFocus(keyboardMode ? selected : null);
   hud.setLevel(i, levelDefs.length, content().caption);
   hud.hideFacts();
+  hud.showSkip(false);
+  levelStart = performance.now();
   refresh({ quiet: true });
 }
 
@@ -107,6 +133,7 @@ function refresh({ quiet = false } = {}) {
     locked = true;
     board.setFocus(null);
     board.setHover(null);
+    hud.showSkip(false);
     canvas.style.cursor = '';
     audio.solved();
     // Deixa ver a última torre a acender e abre o resumo do nível; avança só quando o jogador quiser.
@@ -133,12 +160,14 @@ async function advance() {
     await hud.fade(true);
     load(index + 1);
     locked = false;
+    showTip();
     hud.fade(false);
   } else {
     await hud.showEnd(curso.end, totalTowers);
     await hud.fade(true);
     load(0);
     locked = false;
+    showTip();
     hud.fade(false);
   }
 }
@@ -147,9 +176,55 @@ function act(fn, sound) {
   if (locked) return;
   if (fn()) {
     sound?.();
+    board.setHint(null);
     refresh();
   }
 }
+
+// Ajuda curta no início dos níveis que trazem uma peça ou regra nova.
+function showTip() {
+  const tip = content().tip;
+  if (tip) hud.showFacts([tip], 7000);
+}
+
+// Dica: a primeira peça do caminho da luz que ainda não está na posição da solução.
+function showHint() {
+  const sol = solucoes[level.id];
+  if (locked || !sol) return;
+  const ui = curso.ui;
+  for (const id of sol.order) {
+    const p = level.byId.get(id);
+    if (p.rotatable && session.state.rot[id] !== sol.rot[id]) {
+      const steps = rotationSteps(p.type);
+      const n = (((sol.rot[id] - session.state.rot[id]) % steps) + steps) % steps;
+      board.setHint(id);
+      hud.showFacts([n === 1 ? ui.hintRotateOne : format(ui.hintRotateMany, { n })], 5000);
+      audio.ui();
+      return;
+    }
+    if (p.rail && session.state.pos[id] !== sol.pos[id]) {
+      board.setHint(id, p.rail[sol.pos[id]]);
+      hud.showFacts([ui.hintSlide], 5000);
+      audio.ui();
+      return;
+    }
+  }
+}
+
+// Avançar: aplica a solução; as torres acendem e os factos do nível aparecem na mesma.
+function skipLevel() {
+  const sol = solucoes[level.id];
+  if (locked || !sol) return;
+  const s = session.state;
+  act(() => session.apply({ rot: { ...s.rot, ...sol.rot }, pos: { ...s.pos, ...sol.pos } }));
+}
+
+// O botão "Avançar" aparece ao fim de 3 minutos no mesmo nível.
+const SKIP_AFTER = 180_000;
+let levelStart = 0;
+setInterval(() => {
+  if (!locked && level && performance.now() - levelStart > SKIP_AFTER) hud.showSkip(true);
+}, 5000);
 
 function rotate(id) {
   act(() => session.rotate(id), () => audio.rotate(session.state.rot[id]));
@@ -278,6 +353,7 @@ bindInput(canvas, {
   },
   undo: () => act(() => session.undo(), audio.undo),
   reset: () => act(() => session.reset(), audio.reset),
+  hint: () => showHint(),
 });
 
 // Voltar ao menu inicial a meio do jogo: "Continuar" retoma o nível, "Recomeçar" volta ao primeiro.
@@ -298,22 +374,27 @@ async function openMenu() {
   }
   view.setDrift(false);
   locked = false;
+  showTip();
 }
 
 // Ecrã inicial: o primeiro nível por trás, com a câmara a derivar devagar.
 // Em desenvolvimento, ?nivel=N começa diretamente no nível N.
+// Quem já tinha começado vê "Continuar" e "Recomeçar", como ao voltar ao menu a meio do jogo.
 const startAt = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('nivel')) - 1 : -1;
-load(startAt > 0 && startAt < levelDefs.length ? startAt : 0);
+const saved = startAt > 0 && startAt < levelDefs.length ? startAt : readProgress();
+load(saved);
 view.setDrift(true);
 // A música do menu fica pronta já; começa a tocar na primeira interação com a página.
 audio.init();
 audio.setMode('menu');
-hud.showIntro(curso.intro).then(() => {
+hud.showIntro(curso.intro, { resume: saved > 0 }).then((choice) => {
+  if (choice === 'restart') load(0);
   audio.setMode('game');
   audio.start();
   audio.setProgress(level.zone, lit.size);
   view.setDrift(false);
   locked = false;
+  showTip();
 });
 
 const clock = new THREE.Clock();
@@ -321,5 +402,6 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   view.update(dt, clock.elapsedTime);
   board.update(dt, clock.elapsedTime);
+  beam.update(dt, clock.elapsedTime);
   renderer.render(scene, camera);
 });

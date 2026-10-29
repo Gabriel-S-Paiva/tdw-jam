@@ -12,7 +12,7 @@ const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 
 const SOUND_FX = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>';
 const SOUND_OFF ='<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6"/><path d="m22 9-5 6"/>';
 
-export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, sound: soundState }) {
+export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSound, onNavigate, sound: soundState }) {
   const el = document.createElement('div');
   el.className = 'hud';
   el.innerHTML = `
@@ -45,6 +45,10 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, 
       </div>
     </div>
     <div class="hud-actions">
+      <button type="button" class="hud-skip" data-action="skip" hidden>${esc(ui.skip)}</button>
+      <button type="button" class="hud-btn" data-action="hint" aria-label="${esc(ui.hint)}" title="${esc(ui.hint)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+      </button>
       <button type="button" class="hud-btn" data-action="undo" aria-label="${esc(ui.undo)}" title="${esc(ui.undo)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
       </button>
@@ -122,6 +126,8 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, 
   $('[data-action="undo"]').addEventListener('click', onUndo);
   $('[data-action="reset"]').addEventListener('click', onReset);
   $('[data-action="menu"]').addEventListener('click', onMenu);
+  $('[data-action="hint"]').addEventListener('click', onHint);
+  $('[data-action="skip"]').addEventListener('click', onSkip);
 
   // Menu de som: abre ao passar o rato; no toque e no teclado, abre e fecha ao carregar no botão.
   const soundWrap = $('.sound');
@@ -305,6 +311,9 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, 
       facts.replaceChildren(...lines.map((t) => Object.assign(document.createElement('p'), { textContent: t })));
       facts.classList.add('on');
       if (ms) factTimer = setTimeout(() => facts.classList.remove('on'), ms);
+    },
+    showSkip(on) {
+      $('[data-action="skip"]').hidden = !on;
     },
     hideFacts() {
       clearTimeout(factTimer);
