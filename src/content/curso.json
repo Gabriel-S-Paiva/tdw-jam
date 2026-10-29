@@ -1,0 +1,81 @@
+{
+  "intro": {
+    "title": "SINAL",
+    "lines": [
+      "Acabaste o secundário.",
+      "Há mil caminhos à tua frente, e nenhum parece teu.",
+      "Às vezes, só precisas de um sinal."
+    ],
+    "button": "Seguir o sinal",
+    "footer": "Licenciatura em Tecnologias e Desenvolvimento Web · FMAD · UTPORTO"
+  },
+  "levels": {
+    "01": { "caption": "1.º ano · 1.º semestre", "towers": {
+      "t1": "Começas a programar logo no primeiro semestre." } },
+    "02": { "caption": "1.º ano · 1.º semestre", "towers": {
+      "t1": "Aprendes como se constrói uma página na web." } },
+    "03": { "caption": "1.º ano · 2.º semestre", "towers": {
+      "t1": "Desenhas o ecrã de uma aplicação, botão a botão.",
+      "t2": "Crias ambientes virtuais onde se pode entrar e explorar." } },
+    "04": { "caption": "1.º ano · 2.º semestre", "towers": {
+      "t1": "Aprendes a guardar e organizar a informação de um site.",
+      "t2": "No laboratório, juntas tudo num projeto web." } },
+    "05": { "caption": "2.º ano · 1.º semestre", "towers": {
+      "t1": "Constróis a parte de um site que as pessoas veem.",
+      "t2": "Estudas o que torna uma experiência simples e agradável." } },
+    "06": { "caption": "2.º ano · 1.º semestre", "towers": {
+      "t1": "Contas histórias através de jogos e interação.",
+      "t2": "Aprendes a planear e organizar projetos de software.",
+      "t3": "Escolhes uma opção: animação, fotografia, vídeo ou design." } },
+    "07": { "caption": "2.º ano · 2.º semestre", "towers": {
+      "t1": "Constróis o que funciona por trás de um site.",
+      "t2": "Há uma cadeira só para fazer jogos para a web." } },
+    "08": { "caption": "2.º ano · 2.º semestre", "towers": {
+      "t1": "Crias imagens e gráficos com código.",
+      "t2": "Aprendes a guardar muita informação e a achá-la depressa.",
+      "t3": "Testas e afinas sites para que sejam rápidos." } },
+    "09": { "caption": "3.º ano · 1.º semestre", "towers": {
+      "t1": "Crias aplicações para telemóvel.",
+      "t2": "Aplicas inteligência artificial ao que constróis." } },
+    "10": { "caption": "3.º ano · 1.º semestre", "towers": {
+      "t1": "Dás movimento a interfaces e plataformas digitais.",
+      "t2": "Aprendes a proteger sites e lojas online.",
+      "t3": "Pões as tuas aplicações a funcionar na nuvem." } },
+    "11": { "caption": "3.º ano · 2.º semestre", "towers": {
+      "t1": "No último semestre escolhes: estágio ou projeto.",
+      "t2": "Num estágio, aprendes por dentro de uma empresa." } },
+    "12": { "caption": "3.º ano · 2.º semestre", "towers": {
+      "t1": "Num projeto, crias algo teu do início ao fim.",
+      "t2": "São três anos, seis semestres, a construir para a web.",
+      "t3": "E o próximo sinal? Quem o envia és tu." } }
+  },
+  "zones": {
+    "1": {
+      "title": "1.º ano",
+      "name": "Estrutura",
+      "line": "Aprendeste as bases: como tudo se constrói.",
+      "items": ["Introdução à Programação", "Tecnologias Web", "Design de Comunicação", "Tecnologias e Sistemas IoT", "Interfaces e Design para Aplicações", "Ambientes Virtuais Interativos", "Gestão de Dados para a Web", "Laboratório Web I"]
+    },
+    "2": {
+      "title": "2.º ano",
+      "name": "Forma",
+      "line": "Deste forma ao que constróis.",
+      "items": ["Desenvolvimento Web Front-End", "Design de Interação e Experiência do Utilizador", "Gamificação e Narrativas Interativas", "Engenharia de Software", "Desenvolvimento Web Back-End", "Desenvolvimento de Jogos para a Web", "Computação Gráfica", "Bases de Dados", "Testes e Performance Web"]
+    },
+    "3": {
+      "title": "3.º ano",
+      "name": "Movimento",
+      "line": "Puseste tudo em movimento.",
+      "items": ["Computação Móvel e Ubíqua", "Inteligência Artificial", "Motion Design para Plataformas Digitais", "Negócio Eletrónico e Cibersegurança", "Serviços e Interfaces para a Cloud", "Estágio ou Projeto"]
+    }
+  },
+  "end": {
+    "line": "Tudo o que acendeste, alguém o construiu.",
+    "sub": "Daqui a três anos, podes ser tu.",
+    "course": "Licenciatura em Tecnologias e Desenvolvimento Web",
+    "school": "FMAD · UTPORTO",
+    "details": "180 ECTS · 6 semestres · Vila do Conde",
+    "link": "https://www.esmad.ipp.pt/ensino/licenciatura/1284",
+    "linkLabel": "Saber mais sobre o curso"
+  }
+}

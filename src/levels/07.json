@@ -1,0 +1,32 @@
+{
+  "id": "07",
+  "zone": 2,
+  "name": "Passagem",
+  "size": [8, 6],
+  "floor": [
+    "........",
+    "........",
+    "...--...",
+    "...--...",
+    "........",
+    "........"
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 0, "dir": 2},
+    {"id": "o1", "type": "portal", "x": 2, "y": 4, "pair": "o2"},
+    {"id": "o2", "type": "portal", "x": 5, "y": 1, "pair": "o1"},
+    {"id": "p1", "type": "prism", "x": 6, "y": 4, "rot": 1, "editable": true},
+    {"id": "t1", "type": "tower", "x": 7, "y": 0},
+    {"id": "t2", "type": "tower", "x": 4, "y": 5},
+    {"id": "m1", "type": "mirror", "x": 0, "y": 2, "rot": 1, "editable": true},
+    {"id": "m2", "type": "mirror", "x": 6, "y": 2, "rot": 3, "editable": true},
+    {"id": "m3", "type": "mirror", "x": 7, "y": 4, "rot": 2, "editable": true},
+    {"id": "m4", "type": "mirror", "x": 1, "y": 1, "rot": 3, "editable": true},
+    {"id": "m5", "type": "mirror", "x": 1, "y": 5, "rot": 3, "editable": true},
+    {"id": "d1", "type": "mirror", "x": 3, "y": 0, "rot": 2, "editable": true},
+    {"id": "d2", "type": "mirror", "x": 7, "y": 5, "rot": 1, "editable": true},
+    {"id": "b1", "type": "block", "x": 5, "y": 5},
+    {"id": "b2", "type": "block", "x": 2, "y": 0},
+    {"id": "b3", "type": "block", "x": 5, "y": 0}
+  ]
+}

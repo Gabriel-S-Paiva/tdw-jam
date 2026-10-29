@@ -1,0 +1,38 @@
+{
+  "id": "12",
+  "zone": 3,
+  "name": "Sinal",
+  "size": [9, 7],
+  "floor": [
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "........."
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 6, "dir": 0},
+    {"id": "e2", "type": "emitter", "x": 8, "y": 6, "dir": 3},
+    {"id": "r1", "type": "mirror", "x": 4, "y": 5, "rot": 0, "rail": [[4,6],[4,2]]},
+    {"id": "o1", "type": "portal", "x": 1, "y": 1, "pair": "o2"},
+    {"id": "o2", "type": "portal", "x": 7, "y": 4, "pair": "o1"},
+    {"id": "p1", "type": "prism", "x": 6, "y": 2, "rot": 1, "editable": true},
+    {"id": "t1", "type": "tower", "x": 4, "y": 0, "accept": 2},
+    {"id": "t2", "type": "tower", "x": 8, "y": 0},
+    {"id": "t3", "type": "tower", "x": 0, "y": 0, "accept": 1},
+    {"id": "m1", "type": "mirror", "x": 0, "y": 4, "rot": 3, "editable": true},
+    {"id": "m2", "type": "mirror", "x": 7, "y": 1, "rot": 2},
+    {"id": "m3", "type": "mirror", "x": 1, "y": 5, "rot": 1, "editable": true},
+    {"id": "m4", "type": "mirror", "x": 6, "y": 5, "rot": 2, "editable": true},
+    {"id": "m5", "type": "mirror", "x": 2, "y": 2, "rot": 3, "editable": true},
+    {"id": "m6", "type": "mirror", "x": 2, "y": 0, "rot": 1, "editable": true},
+    {"id": "m7", "type": "mirror", "x": 8, "y": 2, "rot": 0, "editable": true},
+    {"id": "d1", "type": "mirror", "x": 1, "y": 6, "rot": 0, "editable": true},
+    {"id": "d2", "type": "mirror", "x": 0, "y": 1, "rot": 3, "editable": true},
+    {"id": "b1", "type": "block", "x": 3, "y": 6},
+    {"id": "b2", "type": "block", "x": 7, "y": 0},
+    {"id": "b3", "type": "block", "x": 0, "y": 3}
+  ]
+}

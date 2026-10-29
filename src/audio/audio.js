@@ -1,0 +1,389 @@
+// Som do jogo, todo sintetizado com Web Audio: música adaptativa por camadas e efeitos.
+// Só arranca depois da primeira interação (exigência dos navegadores).
+
+const midi = (m) => 440 * 2 ** ((m - 69) / 12);
+
+// Ré menor: Dm – B♭ – F – C, um acorde por compasso.
+const CHORDS = [
+  [50, 53, 57, 62],
+  [46, 50, 53, 58],
+  [53, 57, 60, 65],
+  [48, 52, 55, 60],
+];
+const TEMPO = { 1: 72, 2: 80, 3: 92 };
+// Percussão grave (16 semicolcheias por compasso): 2 = forte, 1 = fraco.
+const DRUMS = [2, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0];
+
+// Preferências guardadas: 'sinal-som' (todo o som) e 'sinal-musica' (só a música de fundo).
+function readOff(key) {
+  try {
+    return localStorage.getItem(key) === 'off';
+  } catch {
+    return false;
+  }
+}
+
+function writeOff(key, off) {
+  try {
+    localStorage.setItem(key, off ? 'off' : 'on');
+  } catch {
+    // Sem armazenamento: a preferência vale só para esta sessão.
+  }
+}
+
+const MUSIC_LEVEL = 0.55;
+
+export function createAudio() {
+  let ctx = null;
+  let master, musicBus, sfxBus, reverb, noise;
+  let layers = [];
+  let strings = [];
+  let choir = [];
+  let muted = readOff('sinal-som');
+  let musicMuted = readOff('sinal-musica');
+  let zone = 1;
+  let step = 0;
+  let nextTime = 0;
+  let chord = 0;
+  let timer = null;
+  let layerCount = 0;
+  let swellUntil = 0;
+
+  function impulse(seconds, decay) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** decay;
+    }
+    return buf;
+  }
+
+  function noiseBuffer() {
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  // Bus com saída seca e envio para a reverberação.
+  function bus(level, wet) {
+    const g = ctx.createGain();
+    g.gain.value = level;
+    g.connect(master);
+    const send = ctx.createGain();
+    send.gain.value = wet;
+    g.connect(send).connect(reverb);
+    return g;
+  }
+
+  function gainNode(value, dest) {
+    const g = ctx.createGain();
+    g.gain.value = value;
+    if (dest) g.connect(dest);
+    return g;
+  }
+
+  function osc(type, freq, dest, detune = 0) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    o.connect(dest);
+    o.start();
+    return o;
+  }
+
+  function init() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    ctx.resume();
+
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.ratio.value = 4;
+    comp.connect(ctx.destination);
+    master = gainNode(muted ? 0 : 0.9, comp);
+    reverb = ctx.createConvolver();
+    reverb.buffer = impulse(4, 3);
+    reverb.connect(gainNode(0.9, master));
+    noise = noiseBuffer();
+
+    musicBus = bus(musicMuted ? 0 : MUSIC_LEVEL, 0.5);
+    sfxBus = bus(0.8, 0.35);
+
+    // Drone grave: sempre presente desde o início.
+    const droneFilter = ctx.createBiquadFilter();
+    droneFilter.type = 'lowpass';
+    droneFilter.frequency.value = 180;
+    droneFilter.Q.value = 2;
+    const drone = gainNode(0.16, musicBus);
+    droneFilter.connect(drone);
+    osc('sawtooth', midi(38), droneFilter, -7);
+    osc('sawtooth', midi(38), droneFilter, 7);
+    osc('sine', midi(26), gainNode(0.9, drone));
+    osc('sine', 0.07, gainNode(90, droneFilter.frequency));
+
+    // Camadas: 0 percussão, 1 cordas, 2 coro, 3 arpejo.
+    layers = [0, 1, 2, 3].map(() => gainNode(0, musicBus));
+
+    // Cordas: quatro vozes de duas serras desafinadas, filtradas.
+    const stringFilter = ctx.createBiquadFilter();
+    stringFilter.type = 'lowpass';
+    stringFilter.frequency.value = 1300;
+    stringFilter.connect(layers[1]);
+    strings = CHORDS[0].map((n) => {
+      const v = gainNode(0.045, stringFilter);
+      return [osc('sawtooth', midi(n), v, -9), osc('sawtooth', midi(n), v, 9)];
+    });
+
+    // Coro: serras com vibrato por um banco de formantes (vogal "a").
+    const formants = gainNode(1, null);
+    for (const [f, q, g] of [[750, 7, 1], [1150, 9, 0.55], [2700, 12, 0.2]]) {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      formants.connect(bp).connect(gainNode(g * 2.2, layers[2]));
+    }
+    const vibrato = gainNode(8, null);
+    osc('sine', 5.2, vibrato);
+    choir = CHORDS[0].slice(1).map((n) => {
+      const o = osc('sawtooth', midi(n + 12), gainNode(0.05, formants));
+      vibrato.connect(o.detune);
+      return o;
+    });
+
+    nextTime = ctx.currentTime + 0.1;
+    timer = setInterval(schedule, 25);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx.suspend();
+      else ctx.resume();
+    });
+  }
+
+  function stepDuration() {
+    return 60 / TEMPO[zone] / 4;
+  }
+
+  function schedule() {
+    if (!ctx || ctx.state !== 'running') return;
+    while (nextTime < ctx.currentTime + 0.15) {
+      playStep(step, nextTime);
+      nextTime += stepDuration();
+      step = (step + 1) % 64;
+    }
+  }
+
+  function playStep(s, t) {
+    const inBar = s % 16;
+    if (inBar === 0) {
+      chord = Math.floor(s / 16) % CHORDS.length;
+      const notes = CHORDS[chord];
+      strings.forEach((pair, i) => pair.forEach((o) => o.frequency.setTargetAtTime(midi(notes[i]), t, 0.25)));
+      choir.forEach((o, i) => o.frequency.setTargetAtTime(midi(notes[i + 1] + 12), t, 0.4));
+    }
+    const hit = DRUMS[inBar];
+    if (hit) drum(t, hit === 2 ? 1 : 0.45, layers[0]);
+    if (zone === 3 && inBar % 2 === 1) tick(t, 0.12, layers[0]);
+    if (inBar % 2 === 0) {
+      const notes = CHORDS[chord];
+      const n = notes[(inBar / 2) % notes.length] + 24;
+      pluck(t, midi(n), layers[3]);
+    }
+  }
+
+  // ——— instrumentos ———
+
+  function env(g, t, peak, attack, release) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + release);
+  }
+
+  function drum(t, vel, dest) {
+    const g = gainNode(0, dest);
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(120, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.3);
+    o.connect(g);
+    env(g, t, 0.9 * vel, 0.005, 0.7);
+    o.start(t);
+    o.stop(t + 0.8);
+    const n = ctx.createBufferSource();
+    n.buffer = noise;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 700;
+    const ng = gainNode(0, dest);
+    n.connect(lp).connect(ng);
+    env(ng, t, 0.35 * vel, 0.002, 0.15);
+    n.start(t);
+    n.stop(t + 0.2);
+  }
+
+  function tick(t, vel, dest) {
+    const n = ctx.createBufferSource();
+    n.buffer = noise;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 7000;
+    const g = gainNode(0, dest);
+    n.connect(hp).connect(g);
+    env(g, t, vel, 0.001, 0.04);
+    n.start(t, Math.random());
+    n.stop(t + 0.06);
+  }
+
+  function pluck(t, freq, dest) {
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    const g = gainNode(0, dest);
+    o.connect(g);
+    env(g, t, 0.12, 0.004, 0.35);
+    o.start(t);
+    o.stop(t + 0.4);
+  }
+
+  function bell(t, freq, vel, decay = 2.6) {
+    for (const [ratio, amp] of [[1, 1], [2.76, 0.4], [5.4, 0.18], [8.93, 0.08]]) {
+      const o = ctx.createOscillator();
+      o.frequency.value = freq * ratio;
+      const g = gainNode(0, sfxBus);
+      o.connect(g);
+      env(g, t, vel * amp, 0.003, decay / ratio ** 0.4);
+      o.start(t);
+      o.stop(t + decay + 0.1);
+    }
+  }
+
+  function boom(t, vel) {
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(90, t);
+    o.frequency.exponentialRampToValueAtTime(32, t + 1.2);
+    const g = gainNode(0, sfxBus);
+    o.connect(g);
+    env(g, t, vel, 0.01, 1.6);
+    o.start(t);
+    o.stop(t + 1.8);
+  }
+
+  function sweep(t, from, to, dur, vel, type = 'bandpass') {
+    const n = ctx.createBufferSource();
+    n.buffer = noise;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.Q.value = 4;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = gainNode(0, sfxBus);
+    n.connect(f).connect(g);
+    env(g, t, vel, 0.02, dur);
+    n.start(t, Math.random());
+    n.stop(t + dur + 0.1);
+  }
+
+  function blip(t, from, to, dur, vel, type = 'sine') {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = gainNode(0, sfxBus);
+    o.connect(g);
+    env(g, t, vel, 0.005, dur);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  const now = () => ctx.currentTime + 0.005;
+  const ready = () => ctx && ctx.state === 'running';
+
+  function applyLayers() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const n = t < swellUntil ? 4 : layerCount;
+    const levels = [0.55, 0.7, 0.55, 0.35];
+    layers.forEach((g, i) => g.gain.setTargetAtTime(i < n ? levels[i] : 0, t, 0.8));
+  }
+
+  return {
+    init,
+    get muted() {
+      return muted;
+    },
+    setMuted(m) {
+      muted = m;
+      writeOff('sinal-som', m);
+      if (ctx) master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.1);
+    },
+    get musicMuted() {
+      return musicMuted;
+    },
+    // Desliga só a música de fundo; os efeitos continuam.
+    setMusicMuted(m) {
+      musicMuted = m;
+      writeOff('sinal-musica', m);
+      if (ctx) musicBus.gain.setTargetAtTime(m ? 0 : MUSIC_LEVEL, ctx.currentTime, 0.3);
+    },
+    // Uma camada nova por cada torre acesa, por cima de uma base que cresce de ano para ano.
+    setProgress(z, litCount) {
+      zone = z;
+      layerCount = Math.min(4, z - 1 + litCount);
+      applyLayers();
+    },
+
+    start() {
+      if (!ready()) return;
+      const t = now();
+      boom(t, 0.7);
+      [62, 69, 74].forEach((n, i) => bell(t + 0.15 + i * 0.12, midi(n), 0.07, 3.5));
+    },
+    rotate(rot = 0) {
+      if (!ready()) return;
+      const t = now();
+      sweep(t, 2600, 1800, 0.06, 0.18);
+      blip(t, 240 + rot * 30, 150, 0.09, 0.28);
+    },
+    slide() {
+      if (!ready()) return;
+      const t = now();
+      sweep(t, 350, 1100, 0.28, 0.22);
+      blip(t + 0.22, 130, 80, 0.12, 0.25);
+    },
+    beam() {
+      if (!ready()) return;
+      blip(now(), 660, 990, 0.25, 0.04);
+    },
+    tower(index = 0) {
+      if (!ready()) return;
+      const t = now();
+      boom(t, 0.75);
+      const root = 74 + [0, 3, 7, 10, 12][index % 5];
+      [0, 7, 12].forEach((iv, i) => bell(t + i * 0.05, midi(root + iv), 0.09));
+      sweep(t, 9000, 5000, 1.4, 0.05, 'highpass');
+    },
+    solved() {
+      if (!ready()) return;
+      const t = now();
+      [62, 65, 69, 74, 77, 81].forEach((n, i) => bell(t + 0.25 + i * 0.09, midi(n), 0.08, 3));
+      swellUntil = ctx.currentTime + 3.2;
+      applyLayers();
+      setTimeout(applyLayers, 3300);
+    },
+    undo() {
+      if (!ready()) return;
+      blip(now(), 160, 260, 0.1, 0.2);
+    },
+    reset() {
+      if (!ready()) return;
+      sweep(now(), 1600, 200, 0.45, 0.2, 'lowpass');
+    },
+    ui() {
+      if (!ready()) return;
+      blip(now(), 900, 700, 0.05, 0.08, 'triangle');
+    },
+  };
+}

@@ -1,0 +1,28 @@
+{
+  "id": "09",
+  "zone": 3,
+  "name": "Deslize",
+  "size": [7, 6],
+  "floor": [
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    "......."
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 2, "dir": 1},
+    {"id": "r1", "type": "mirror", "x": 3, "y": 3, "rot": 3, "rail": [[3,5],[3,0]]},
+    {"id": "p1", "type": "prism", "x": 5, "y": 2, "rot": 1},
+    {"id": "t1", "type": "tower", "x": 6, "y": 5},
+    {"id": "t2", "type": "tower", "x": 0, "y": 0},
+    {"id": "m1", "type": "mirror", "x": 5, "y": 0, "rot": 1, "editable": true},
+    {"id": "m2", "type": "mirror", "x": 5, "y": 3, "rot": 0, "editable": true},
+    {"id": "m3", "type": "mirror", "x": 0, "y": 3, "rot": 2, "editable": true},
+    {"id": "m4", "type": "mirror", "x": 0, "y": 5, "rot": 3, "editable": true},
+    {"id": "d1", "type": "mirror", "x": 4, "y": 1, "rot": 1, "editable": true},
+    {"id": "b1", "type": "block", "x": 6, "y": 2},
+    {"id": "b2", "type": "block", "x": 1, "y": 1}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "04",
+  "zone": 1,
+  "name": "Encruzilhada",
+  "size": [8, 6],
+  "floor": [
+    "--......",
+    "........",
+    "........",
+    "........",
+    "........",
+    "......--"
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 2, "dir": 1},
+    {"id": "e2", "type": "emitter", "x": 4, "y": 5, "dir": 0},
+    {"id": "t1", "type": "tower", "x": 7, "y": 4, "accept": 3},
+    {"id": "t2", "type": "tower", "x": 2, "y": 0, "accept": 2},
+    {"id": "f0", "type": "mirror", "x": 5, "y": 2, "rot": 1},
+    {"id": "m1", "type": "mirror", "x": 4, "y": 0, "rot": 0, "editable": true},
+    {"id": "m2", "type": "mirror", "x": 7, "y": 0, "rot": 1, "editable": true},
+    {"id": "m3", "type": "mirror", "x": 3, "y": 2, "rot": 0, "editable": true},
+    {"id": "m4", "type": "mirror", "x": 3, "y": 5, "rot": 3},
+    {"id": "m5", "type": "mirror", "x": 7, "y": 2, "rot": 0, "editable": true},
+    {"id": "m6", "type": "mirror", "x": 2, "y": 5, "rot": 3, "editable": true},
+    {"id": "m7", "type": "mirror", "x": 5, "y": 4, "rot": 1, "editable": true},
+    {"id": "d1", "type": "mirror", "x": 5, "y": 1, "rot": 3, "editable": true},
+    {"id": "d2", "type": "mirror", "x": 0, "y": 1, "rot": 2, "editable": true},
+    {"id": "b1", "type": "block", "x": 0, "y": 5},
+    {"id": "b2", "type": "block", "x": 1, "y": 5},
+    {"id": "b3", "type": "block", "x": 1, "y": 4}
+  ]
+}

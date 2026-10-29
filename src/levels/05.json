@@ -1,0 +1,24 @@
+{
+  "id": "05",
+  "zone": 2,
+  "name": "Bifurcação",
+  "size": [7, 5],
+  "floor": [
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    "-.....-"
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 3, "y": 4, "dir": 0},
+    {"id": "p1", "type": "prism", "x": 3, "y": 2, "rot": 1, "editable": true},
+    {"id": "t1", "type": "tower", "x": 0, "y": 0},
+    {"id": "t2", "type": "tower", "x": 6, "y": 0},
+    {"id": "m1", "type": "mirror", "x": 6, "y": 2, "rot": 2, "editable": true},
+    {"id": "m2", "type": "mirror", "x": 1, "y": 2, "rot": 3, "editable": true},
+    {"id": "m3", "type": "mirror", "x": 1, "y": 0, "rot": 1, "editable": true},
+    {"id": "d1", "type": "mirror", "x": 5, "y": 1, "rot": 2, "editable": true},
+    {"id": "b1", "type": "block", "x": 3, "y": 0}
+  ]
+}

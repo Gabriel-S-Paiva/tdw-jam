@@ -1,0 +1,31 @@
+{
+  "id": "10",
+  "zone": 3,
+  "name": "Engrenagem",
+  "size": [8, 7],
+  "floor": [
+    "........",
+    "........",
+    "........",
+    "........",
+    "........",
+    "........",
+    "........"
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 4, "dir": 1},
+    {"id": "r1", "type": "block", "x": 2, "y": 4, "rail": [[2,1],[2,4]]},
+    {"id": "p1", "type": "prism", "x": 5, "y": 4, "editable": true, "rot": 0},
+    {"id": "p2", "type": "prism", "x": 5, "y": 1, "rot": 0},
+    {"id": "t1", "type": "tower", "x": 7, "y": 1, "accept": 3},
+    {"id": "t2", "type": "tower", "x": 0, "y": 1, "accept": 1},
+    {"id": "m2", "type": "mirror", "x": 5, "y": 6, "editable": true, "rot": 2},
+    {"id": "m3", "type": "mirror", "x": 7, "y": 6, "editable": true, "rot": 1},
+    {"id": "r2", "type": "mirror", "x": 5, "y": 3, "rot": 2, "rail": [[4,3],[7,3]]},
+    {"id": "t3", "type": "tower", "x": 0, "y": 3, "accept": 1},
+    {"id": "d1", "type": "mirror", "x": 3, "y": 5, "rot": 2, "editable": true},
+    {"id": "d2", "type": "mirror", "x": 0, "y": 0, "rot": 0, "editable": true},
+    {"id": "b1", "type": "block", "x": 3, "y": 2},
+    {"id": "b2", "type": "block", "x": 1, "y": 0}
+  ]
+}

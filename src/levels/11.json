@@ -1,0 +1,33 @@
+{
+  "id": "11",
+  "zone": 3,
+  "name": "Rumo",
+  "size": [9, 7],
+  "floor": [
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "........."
+  ],
+  "pieces": [
+    {"id": "e1", "type": "emitter", "x": 0, "y": 3, "dir": 1},
+    {"id": "p1", "type": "prism", "x": 3, "y": 3, "editable": true, "rot": 0},
+    {"id": "r1", "type": "mirror", "x": 4, "y": 0, "rot": 1, "rail": [[1,0],[4,0]]},
+    {"id": "m1", "type": "mirror", "x": 5, "y": 0, "editable": true, "rot": 1},
+    {"id": "o1", "type": "portal", "x": 5, "y": 4, "pair": "o2"},
+    {"id": "o2", "type": "portal", "x": 7, "y": 1, "pair": "o1"},
+    {"id": "m2", "type": "mirror", "x": 7, "y": 5, "editable": true, "rot": 2},
+    {"id": "m3", "type": "mirror", "x": 3, "y": 6, "editable": true, "rot": 3},
+    {"id": "t1", "type": "tower", "x": 8, "y": 6, "accept": 3},
+    {"id": "t2", "type": "tower", "x": 8, "y": 5, "accept": 3},
+    {"id": "d1", "type": "mirror", "x": 8, "y": 4, "rot": 1, "editable": true},
+    {"id": "d2", "type": "mirror", "x": 6, "y": 0, "rot": 1, "editable": true},
+    {"id": "d3", "type": "mirror", "x": 6, "y": 2, "rot": 1, "editable": true},
+    {"id": "b1", "type": "block", "x": 7, "y": 0},
+    {"id": "b2", "type": "block", "x": 4, "y": 4},
+    {"id": "b3", "type": "block", "x": 4, "y": 2}
+  ]
+}
