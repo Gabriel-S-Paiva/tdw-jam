@@ -49,6 +49,15 @@ const hud = createHud(app, {
   onSkip: () => skipLevel(),
   onMenu: () => openMenu(),
   onNavigate: () => audio.hover(),
+  // Com o tdw-ware aberto por cima, o som do SINAL cala-se para não se misturarem.
+  onBonus: (open) => audio.duck(open),
+  onRiftHover: (on) => audio.riftHover(on),
+  // Cartão secreto dos professores: a fenda abre e um sino por cada sinal já encontrado.
+  onTribute: (lit) => {
+    audio.rift();
+    lit.forEach((on, i) => on && setTimeout(() => audio.chime(7 + i), 500 + i * 350));
+  },
+  foundSignals: () => foundSignals,
   onSound: (kind) => {
     if (kind === 'all') audio.setMuted(!audio.muted);
     else audio.setMusicMuted(!audio.musicMuted);
@@ -80,13 +89,55 @@ function saveProgress(i) {
   }
 }
 
+// Quem já acabou o SINAL desbloqueia o tdw-ware no menu. Em desenvolvimento, ?desbloqueado simula isso.
+const DONE_KEY = 'sinal-concluido';
+function isCompleted() {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('desbloqueado')) return true;
+  try {
+    return localStorage.getItem(DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function markCompleted() {
+  try {
+    localStorage.setItem(DONE_KEY, '1');
+  } catch {
+    // Sem armazenamento: o desbloqueio vale só até fechar a página.
+  }
+  completedNow = true;
+}
+let completedNow = false;
+const unlocked = () => completedNow || isCompleted();
+
+// Sidequest dos sinais escondidos: as iniciais de cada professor que o jogador já encontrou.
+const SIGNALS_KEY = 'sinal-sinais';
+const foundSignals = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(SIGNALS_KEY) ?? '[]');
+  if (Array.isArray(saved)) saved.forEach((s) => foundSignals.add(String(s)));
+} catch {
+  // Sem armazenamento: os sinais valem só para esta sessão.
+}
+function markSignal(initials) {
+  foundSignals.add(initials);
+  try {
+    localStorage.setItem(SIGNALS_KEY, JSON.stringify([...foundSignals]));
+  } catch {
+    // Idem.
+  }
+}
+
 function load(i) {
   saveProgress(i);
   if (board) scene.remove(board.root, beam.root);
   index = i;
   level = loadLevel(levelDefs[i]);
   session = new Session(level);
-  board = createBoard(level, session.state);
+  // Easter egg: num nível de cada professor, as iniciais ficam gravadas num bloco.
+  const prof = curso.tribute.professors.find((p) => p.level === level.id);
+  tribute = prof ? { ...prof, found: foundSignals.has(prof.initials) } : null;
+  board = createBoard(level, session.state, tribute);
   beam = createBeamView(level, { packets: board.style.packets });
   view.setTheme(board.style.background);
   scene.add(board.root, beam.root);
@@ -154,8 +205,11 @@ function refresh({ quiet = false } = {}) {
 
 // Cena final: as torres de todo o jogo desenham um cursor do rato, e a câmara afasta-se até se ver tudo.
 let finale = null;
+let tribute = null;
+let constellationShown = false;
 async function playFinale() {
   locked = true;
+  constellationShown = false;
   await hud.fade(true);
   scene.remove(board.root, beam.root);
   hud.setChrome(false);
@@ -190,15 +244,34 @@ async function advance() {
     showTip();
     hud.fade(false);
   } else {
-    await playFinale();
-    await hud.showEnd(curso.end, totalTowers);
-    await hud.fade(true);
-    endFinale();
-    load(0);
-    locked = false;
-    showTip();
-    hud.fade(false);
+    await finishGame();
   }
+}
+
+// Fim do jogo: cena final, ecrã final e, com "Voltar ao menu", o menu com o jogo desbloqueado.
+async function finishGame() {
+  await playFinale();
+  hud.hideConstellation();
+  const firstTime = !unlocked();
+  markCompleted();
+  await hud.showEnd(curso.end, totalTowers, foundSignals.size);
+  await hud.fade(true);
+  endFinale();
+  load(0);
+  view.setDrift(true);
+  audio.setMode('menu');
+  hud.fade(false);
+  const menu = hud.showIntro(curso.intro, { unlocked: true });
+  // O som acompanha a fenda a abrir no menu (a animação começa ao fim de ~1,1 s).
+  setTimeout(() => {
+    audio.rift();
+    if (firstTime) audio.glitch();
+  }, 1100);
+  await menu;
+  audio.setMode('game');
+  view.setDrift(false);
+  locked = false;
+  showTip();
 }
 
 function act(fn, sound) {
@@ -322,6 +395,16 @@ bindInput(canvas, {
     if (id) {
       selected = id;
       activate(id);
+    } else if (tribute && !locked && pickPiece(camera, canvas, board.tributePickables(), x, y, 0.6)) {
+      // Três cliques seguidos no bloco gravado revelam o sinal escondido. Não conta como jogada.
+      const result = board.tapTribute();
+      if (result === 'tap') audio.hover();
+      if (result === 'found') {
+        markSignal(tribute.initials);
+        audio.chime(4);
+        const n = foundSignals.size;
+        hud.showFacts([format(curso.tribute.found, { n, total: curso.tribute.professors.length, name: tribute.name })], 5000);
+      }
     }
   },
   press(x, y, type) {
@@ -394,7 +477,9 @@ async function openMenu() {
   hud.hideFacts();
   view.setDrift(true);
   audio.setMode('menu');
-  const choice = await hud.showIntro(curso.intro, { resume: true });
+  const menuShown = hud.showIntro(curso.intro, { resume: true, unlocked: unlocked() });
+  if (unlocked()) setTimeout(() => audio.rift(), 1100);
+  const choice = await menuShown;
   audio.setMode('game');
   if (choice === 'restart') {
     await hud.fade(true);
@@ -417,19 +502,13 @@ view.setDrift(true);
 // A música do menu fica pronta já; começa a tocar na primeira interação com a página.
 audio.init();
 audio.setMode('menu');
-hud.showIntro(curso.intro, { resume: saved > 0 }).then(async (choice) => {
+hud.showIntro(curso.intro, { resume: saved > 0, unlocked: unlocked() }).then(async (choice) => {
   if (choice === 'restart') load(0);
   // Em desenvolvimento, ?final salta diretamente para a cena final.
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('final')) {
     audio.setMode('game');
     view.setDrift(false);
-    await playFinale();
-    await hud.showEnd(curso.end, totalTowers);
-    await hud.fade(true);
-    endFinale();
-    load(0);
-    locked = false;
-    hud.fade(false);
+    await finishGame();
     return;
   }
   audio.setMode('game');
@@ -449,6 +528,14 @@ renderer.setAnimationLoop(() => {
     finale.update(dt);
     const p = finale.progress();
     view.setBoost(1 + Math.pow(1 - p, 3) * 1.4);
+    // Com o logótipo completo, os professores aparecem por cima, um a um, cada um com um sino.
+    if (p >= 1 && !constellationShown) {
+      constellationShown = true;
+      hud.showConstellation();
+      curso.tribute.professors.forEach((p, i) => {
+        if (foundSignals.has(p.initials)) setTimeout(() => audio.chime(7 + i), 200 + i * 350);
+      });
+    }
   }
   beam.update(dt, clock.elapsedTime);
   view.render();

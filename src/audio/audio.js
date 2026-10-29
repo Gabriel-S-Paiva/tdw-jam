@@ -3,14 +3,31 @@
 
 const midi = (m) => 440 * 2 ** ((m - 69) / 12);
 
-// Ré menor: Dm – B♭ – F – C, um acorde por compasso.
-const CHORDS = [
-  [50, 53, 57, 62],
-  [46, 50, 53, 58],
-  [53, 57, 60, 65],
-  [48, 52, 55, 60],
-];
-const TEMPO = { 1: 72, 2: 80, 3: 92 };
+// Música do jogo: um tema por ano, cada vez mais sombrio. Um acorde por compasso; percussão em
+// 16 semicolcheias (2 = forte, 1 = fraco); `arp` é a ordem das notas do acorde no arpejo.
+const ZONE_MUSIC = {
+  // 1.º ano: Dm – B♭ – F – C, calmo e aberto.
+  1: {
+    tempo: 72,
+    chords: [[50, 53, 57, 62], [46, 50, 53, 58], [53, 57, 60, 65], [48, 52, 55, 60]],
+    drums: [2, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0],
+    arp: [0, 1, 2, 3],
+  },
+  // 2.º ano: Dm – Gm – B♭ – A, a terminar num Lá maior que fica a pedir resolução.
+  2: {
+    tempo: 80,
+    chords: [[50, 53, 57, 62], [43, 50, 55, 58], [46, 50, 53, 58], [45, 52, 57, 61]],
+    drums: [2, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0, 0, 1, 1, 0],
+    arp: [0, 2, 1, 3],
+  },
+  // 3.º ano: Dm – E♭ – Cm – B°7, cromático e instável, com percussão insistente.
+  3: {
+    tempo: 92,
+    chords: [[50, 53, 57, 62], [51, 55, 58, 63], [48, 51, 55, 60], [47, 50, 53, 56]],
+    drums: [2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 1, 2, 1, 1, 1],
+    arp: [0, 3, 1, 2],
+  },
+};
 
 // Música do ecrã inicial: mais lenta, sem percussão; Dm – B♭ – Gm – A, com sinos por cima.
 const MENU_CHORDS = [
@@ -27,8 +44,6 @@ const MENU_MELODY = {
   32: 79, 36: 74, 40: 70, 44: 74,
   48: 76, 52: 73, 56: 69,
 };
-// Percussão grave (16 semicolcheias por compasso): 2 = forte, 1 = fraco.
-const DRUMS = [2, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0];
 
 // Preferências guardadas: 'sinal-som' (todo o som) e 'sinal-musica' (só a música de fundo).
 function readOff(key) {
@@ -56,8 +71,11 @@ export function createAudio() {
   let strings = [];
   let choir = [];
   let muted = readOff('sinal-som');
+  let ducked = false;
   let musicMuted = readOff('sinal-musica');
   let zone = 1;
+  let droneLfo, darkFifth, darkTritone;
+  let crackleTimer = null;
   let mode = 'menu';
   let melody;
   let step = 0;
@@ -142,7 +160,13 @@ export function createAudio() {
     osc('sawtooth', midi(38), droneFilter, -7);
     osc('sawtooth', midi(38), droneFilter, 7);
     osc('sine', midi(26), gainNode(0.9, drone));
-    osc('sine', 0.07, gainNode(90, droneFilter.frequency));
+    droneLfo = osc('sine', 0.07, gainNode(90, droneFilter.frequency));
+    // Vozes escuras do drone: uma quinta grave a partir do 2.º ano e um trítono dissonante no 3.º.
+    darkFifth = gainNode(0, droneFilter);
+    osc('sawtooth', midi(33), darkFifth, 4);
+    darkTritone = gainNode(0, droneFilter);
+    osc('sawtooth', midi(32), darkTritone, -5);
+    osc('sawtooth', midi(44), gainNode(0.4, darkTritone), 6);
 
     // Camadas: 0 percussão, 1 cordas, 2 coro, 3 arpejo.
     layers = [0, 1, 2, 3].map(() => gainNode(0, musicBus));
@@ -152,7 +176,7 @@ export function createAudio() {
     stringFilter.type = 'lowpass';
     stringFilter.frequency.value = 1300;
     stringFilter.connect(layers[1]);
-    strings = CHORDS[0].map((n) => {
+    strings = ZONE_MUSIC[1].chords[0].map((n) => {
       const v = gainNode(0.045, stringFilter);
       return [osc('sawtooth', midi(n), v, -9), osc('sawtooth', midi(n), v, 9)];
     });
@@ -168,7 +192,7 @@ export function createAudio() {
     }
     const vibrato = gainNode(8, null);
     osc('sine', 5.2, vibrato);
-    choir = CHORDS[0].slice(1).map((n) => {
+    choir = ZONE_MUSIC[1].chords[0].slice(1).map((n) => {
       const o = osc('sawtooth', midi(n + 12), gainNode(0.05, formants));
       vibrato.connect(o.detune);
       return o;
@@ -192,7 +216,7 @@ export function createAudio() {
   }
 
   function stepDuration() {
-    return 60 / (mode === 'menu' ? MENU_TEMPO : TEMPO[zone]) / 4;
+    return 60 / (mode === 'menu' ? MENU_TEMPO : ZONE_MUSIC[zone].tempo) / 4;
   }
 
   function schedule() {
@@ -206,7 +230,8 @@ export function createAudio() {
 
   function playStep(s, t) {
     const inBar = s % 16;
-    const chords = mode === 'menu' ? MENU_CHORDS : CHORDS;
+    const music = ZONE_MUSIC[zone];
+    const chords = mode === 'menu' ? MENU_CHORDS : music.chords;
     if (inBar === 0) {
       chord = Math.floor(s / 16) % chords.length;
       const notes = chords[chord];
@@ -217,12 +242,12 @@ export function createAudio() {
       if (MENU_MELODY[s]) bell(t, midi(MENU_MELODY[s]), 0.05, 4.5, melody);
       return;
     }
-    const hit = DRUMS[inBar];
+    const hit = music.drums[inBar];
     if (hit) drum(t, hit === 2 ? 1 : 0.45, layers[0]);
     if (zone === 3 && inBar % 2 === 1) tick(t, 0.12, layers[0]);
     if (inBar % 2 === 0) {
-      const notes = CHORDS[chord];
-      const n = notes[(inBar / 2) % notes.length] + 24;
+      const notes = chords[chord];
+      const n = notes[music.arp[(inBar / 2) % music.arp.length]] + 24;
       pluck(t, midi(n), layers[3]);
     }
   }
@@ -336,6 +361,11 @@ export function createAudio() {
   function applyLayers() {
     if (!ctx) return;
     const t = ctx.currentTime;
+    // O drone escurece com o ano: no menu as vozes escuras calam-se.
+    const inGame = mode !== 'menu';
+    darkFifth.gain.setTargetAtTime(inGame && zone >= 2 ? 0.05 : 0, t, 1.5);
+    darkTritone.gain.setTargetAtTime(inGame && zone === 3 ? 0.035 : 0, t, 1.5);
+    droneLfo.frequency.setTargetAtTime(inGame ? [0, 0.07, 0.11, 0.19][zone] : 0.07, t, 1);
     if (mode === 'menu') {
       // Menu: só cordas, coro e a melodia de sinos.
       [0, 0.5, 0.45, 0].forEach((v, i) => layers[i].gain.setTargetAtTime(v, t, 1.2));
@@ -356,7 +386,12 @@ export function createAudio() {
     setMuted(m) {
       muted = m;
       writeOff('sinal-som', m);
-      if (ctx) master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.1);
+      if (ctx) master.gain.setTargetAtTime(m || ducked ? 0 : 0.9, ctx.currentTime, 0.1);
+    },
+    // Silencia o SINAL enquanto outro jogo está aberto por cima, sem mexer nas preferências guardadas.
+    duck(on) {
+      ducked = on;
+      if (ctx) master.gain.setTargetAtTime(muted || on ? 0 : 0.9, ctx.currentTime, 0.2);
     },
     get musicMuted() {
       return musicMuted;
@@ -435,6 +470,45 @@ export function createAudio() {
       const scale = [0, 2, 3, 5, 7, 8, 10];
       const n = 62 + scale[i % 7] + 12 * Math.floor(i / 7);
       bell(now(), midi(Math.min(n, 98)), 0.045, 2.4);
+    },
+    // A fenda digital abre-se: um ronco grave que desce e um rasgo de ruído a fechar o filtro.
+    rift() {
+      if (!ready()) return;
+      const t = now();
+      boom(t, 0.55);
+      blip(t, 70, 32, 1.1, 0.35, 'sawtooth');
+      sweep(t, 7000, 220, 0.9, 0.22, 'lowpass');
+      sweep(t + 0.05, 1200, 5000, 0.35, 0.12);
+    },
+    // O jogo desbloqueado aparece no menu: ruído cortado aos solavancos, como um sinal com interferência.
+    glitch() {
+      if (!ready()) return;
+      const t = now();
+      for (let i = 0; i < 5; i++) {
+        const at = t + i * 0.07 + Math.random() * 0.03;
+        sweep(at, 3000 + Math.random() * 3000, 600 + Math.random() * 800, 0.05, 0.12);
+        blip(at, 180 + Math.random() * 400, 90, 0.05, 0.07, 'square');
+      }
+    },
+    // Rato por cima do jogo desbloqueado: um estalido forte e, enquanto lá estiver, crepitações ao acaso.
+    riftHover(on) {
+      clearTimeout(crackleTimer);
+      crackleTimer = null;
+      if (!on || !ready()) return;
+      const crackle = (n, vel) => {
+        const t = now();
+        for (let i = 0; i < n; i++) {
+          const at = t + i * 0.035 + Math.random() * 0.02;
+          sweep(at, 5000 + Math.random() * 4000, 400 + Math.random() * 1600, 0.035, vel);
+          blip(at, 120 + Math.random() * 900, 60 + Math.random() * 200, 0.03, vel * 0.6, 'square');
+        }
+      };
+      crackle(4, 0.13);
+      const loop = () => {
+        crackle(1 + Math.floor(Math.random() * 3), 0.06 + Math.random() * 0.05);
+        crackleTimer = setTimeout(loop, 160 + Math.random() * 380);
+      };
+      crackleTimer = setTimeout(loop, 250);
     },
     // Mudar de opção no menu: um toque curto e discreto.
     hover() {

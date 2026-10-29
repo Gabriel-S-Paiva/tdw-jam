@@ -305,8 +305,40 @@ function buildRail(level, piece) {
   return g;
 }
 
+// Iniciais de um professor cinzeladas no topo de um bloco (easter egg): a textura base é a pedra
+// escavada; a segunda, a ciano, só acende quando alguém clica no bloco.
+function engravingTextures(initials) {
+  const make = (draw) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.font = '600 120px "Chakra Petch", system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    draw(g);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return {
+    carved: make((g) => {
+      g.fillStyle = 'rgba(150, 165, 190, 0.5)';
+      g.fillText(initials, 131, 133);
+      g.fillStyle = 'rgba(3, 5, 10, 0.85)';
+      g.fillText(initials, 128, 128);
+    }),
+    lit: make((g) => {
+      g.shadowColor = '#00ccff';
+      g.shadowBlur = 24;
+      g.fillStyle = '#9eeaff';
+      g.fillText(initials, 128, 128);
+    }),
+  };
+}
+
 // Constrói o tabuleiro de um nível e devolve as funções para o atualizar.
-export function createBoard(level, initial) {
+// `tribute`, se existir, grava as iniciais de um professor no bloco b1 (easter egg).
+export function createBoard(level, initial, tribute = null) {
   const root = new THREE.Group();
   const views = new Map();
 
@@ -460,6 +492,53 @@ export function createBoard(level, initial) {
     hover.visible = !!hoverId;
   }
 
+  // Easter egg: as iniciais no topo do bloco b1, quase invisíveis até alguém clicar nele.
+  let engraving = null;
+  const block = tribute && views.get('b1');
+  if (block) {
+    const stone = block.children.find((m) => m.isMesh);
+    const { carved, lit } = engravingTextures(tribute.initials);
+    const plane = new THREE.PlaneGeometry(0.62, 0.62);
+    // Quase invisível: só um risco ténue na pedra. A pista é um brilho fraco que passa a cada 10 s.
+    const carvedMat = new THREE.MeshBasicMaterial({ map: carved, transparent: true, opacity: 0.08, depthWrite: false });
+    const carvedMesh = new THREE.Mesh(plane, carvedMat);
+    const glintMat = new THREE.MeshBasicMaterial({ color: 0x9eeaff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.62), glintMat);
+    const litMat = new THREE.MeshBasicMaterial({ map: lit, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const litMesh = new THREE.Mesh(plane, litMat);
+    for (const m of [carvedMesh, litMesh, glint]) {
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = geo.block.parameters.height / 2 + 0.002;
+      stone.add(m);
+    }
+    glint.rotation.z = Math.PI / 4;
+    engraving = { block, stone, stoneX: stone.position.x, carvedMat, litMat, glint, glintMat, goal: 0, taps: 0, lastTap: 0, nudge: 0 };
+    // Já encontrado noutra partida: fica aceso desde o início.
+    if (tribute.found) {
+      engraving.goal = 1;
+      litMat.opacity = 1;
+    }
+  }
+
+  function tributePickables() {
+    if (!engraving) return [];
+    const p = engraving.block.position;
+    return [{ id: 'tribute', x: p.x, y: 0.5, z: p.z }];
+  }
+
+  // Três cliques seguidos no bloco revelam o sinal; cada clique faz a pedra tremer, como pista.
+  // Devolve 'found' ao terceiro clique, 'tap' nos outros e null se já estava revelado.
+  function tapTribute() {
+    if (!engraving || engraving.goal) return null;
+    const now = performance.now();
+    engraving.taps = now - engraving.lastTap < 1200 ? engraving.taps + 1 : 1;
+    engraving.lastTap = now;
+    engraving.nudge = 1;
+    if (engraving.taps < 3) return 'tap';
+    engraving.goal = 1;
+    return 'found';
+  }
+
   // Centro visível de cada peça editável, para escolher pelo ecrã a mais próxima do ponteiro.
   const editableIds = level.pieces.filter((p) => p.editable).map((p) => p.id);
   function pickables() {
@@ -550,6 +629,19 @@ export function createBoard(level, initial) {
       const v = views.get(hoverId);
       hover.position.set(v.position.x, 0.03, v.position.z);
     }
+    if (engraving) {
+      const e = engraving;
+      e.litMat.opacity += (e.goal - e.litMat.opacity) * (1 - Math.exp(-dt * 3));
+      e.nudge *= Math.exp(-dt * 6);
+      e.carvedMat.opacity = 0.08 + e.nudge * 0.45;
+      e.stone.position.x = e.stoneX + (e.nudge > 0.05 ? (Math.random() - 0.5) * 0.04 * e.nudge : 0);
+      // O brilho atravessa o topo do bloco durante 0,7 s a cada 10 s, só enquanto não foi encontrado.
+      const phase = t % 10;
+      const sweep = !e.goal && !reduceMotion.matches && phase < 0.7 ? phase / 0.7 : -1;
+      e.glintMat.opacity = sweep < 0 ? 0 : Math.sin(sweep * Math.PI) * 0.35;
+      e.glint.position.x = sweep < 0 ? 0 : (sweep - 0.5) * 0.6;
+      e.glint.position.z = -e.glint.position.x;
+    }
     if (focusId) {
       const v = views.get(focusId);
       focus.position.set(v.position.x, 0.03, v.position.z);
@@ -557,5 +649,5 @@ export function createBoard(level, initial) {
     }
   }
 
-  return { root, box, style, pickables, setState, preview, setFocus, setHover, setHint, flash, update };
+  return { root, box, style, pickables, tributePickables, tapTribute, setState, preview, setFocus, setHover, setHint, flash, update };
 }

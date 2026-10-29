@@ -45,6 +45,10 @@ A informação sobre o curso veio da [página da licenciatura na ESMAD](https://
 
 ![Painel de informações](docs/images/informacoes.jpg)
 
+## Um segundo jogo, desbloqueado no fim
+
+Para a TDW JAM a equipa fez duas iterações. Avançámos com o SINAL, mas acabámos também o TDW Ware, uma coleção de microjogos rápidos sobre desenvolvimento web. Quem termina o SINAL volta ao menu e encontra uma opção nova, "Novo jogo desbloqueado", que abre o TDW Ware por cima do jogo.
+
 ## Equipa NaN Stop
 
 - António Amorim, 40240119
@@ -69,12 +73,17 @@ O jogo abre em [http://localhost:5173/](http://localhost:5173/). Para saltar dir
 | [?nivel=9](http://localhost:5173/?nivel=9) | Nível 9, os carris (3.º ano) |
 | [?nivel=12](http://localhost:5173/?nivel=12) | Nível 12, o último |
 | [?final](http://localhost:5173/?final) | Cena final e ecrã final |
+| [?desbloqueado](http://localhost:5173/?desbloqueado) | Menu com o TDW Ware já desbloqueado |
 
 Qualquer nível de 1 a 12 funciona com `?nivel=N`. Os atalhos só existem em desenvolvimento. Todo o texto do jogo está em [`src/content/pt.json`](src/content/pt.json), para poder ser editado ou traduzido.
+
+O TDW Ware vive noutro repositório, que é privado, e o SINAL guarda uma cópia do build em `public/tdw-ware/`. Para a atualizar, a partir de um clone do TDW Ware: `npm run sync:tdw-ware -- <caminho do clone>`.
 
 ## Desenvolvimento e créditos
 
 O SINAL foi feito de raiz durante a TDW JAM 2026, a 29 e 30 de outubro de 2026. A equipa criou o conceito, as regras e a progressão, escolheu as bibliotecas, recolheu a informação sobre o curso, reviu os textos, definiu a identidade visual e testou cada versão. O código foi escrito com a ajuda de um assistente de programação com IA generativa, que usámos para acelerar o desenvolvimento.
+
+Agradecemos aos professores Ricardo Queirós, Mário Pinto, Lino Oliveira, Teresa Terroso e Jorge Lima, envolvidos nestes projetos. O jogo guarda algumas homenagens escondidas a cada um.
 
 Os gráficos são gerados em código, sem modelos nem imagens externas, e a música e os sons são sintetizados enquanto se joga.
 

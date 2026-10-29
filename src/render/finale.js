@@ -24,7 +24,7 @@ const RIGHT = new THREE.Vector3(1, 0, -1).normalize();
 const DOWN = new THREE.Vector3(1, 0, 1).normalize();
 
 const STEP = 0.18; // segundos entre torres
-const HOLD = 2.4; // segundos com a figura completa antes de terminar
+const HOLD = 4.5; // segundos com a figura completa: tempo para ler os nomes dos professores
 
 // Usa os vértices de todos os traços e, se faltarem torres, divide ao meio os segmentos mais longos.
 function strokePoints(count) {

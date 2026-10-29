@@ -839,3 +839,324 @@ html, body {
   font-family: var(--font-mono);
   font-weight: 500;
 }
+
+/* Opção do jogo desbloqueado: o texto treme de vez em quando, com cópias magenta e ciano desfasadas. */
+.menu-item.glitch .menu-label {
+  position: relative;
+  color: #eefbff;
+  animation: glitch-skew 3.2s steps(1) infinite;
+}
+
+.menu-item.glitch .menu-label::before,
+.menu-item.glitch .menu-label::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.menu-item.glitch .menu-label::before {
+  color: #ff5fa2;
+  animation: glitch-a 3.2s steps(1) infinite;
+}
+
+.menu-item.glitch .menu-label::after {
+  color: #00ccff;
+  animation: glitch-b 3.2s steps(1) infinite;
+}
+
+@keyframes glitch-a {
+  0%, 82%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  84% { opacity: 0.9; transform: translate(-3px, -1px); clip-path: inset(10% 0 55% 0); }
+  87% { opacity: 0.9; transform: translate(3px, 1px); clip-path: inset(60% 0 8% 0); }
+  90% { opacity: 0.9; transform: translate(-2px, 0); clip-path: inset(35% 0 35% 0); }
+  93% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%, 82%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  85% { opacity: 0.9; transform: translate(3px, 1px); clip-path: inset(50% 0 20% 0); }
+  88% { opacity: 0.9; transform: translate(-3px, -1px); clip-path: inset(5% 0 70% 0); }
+  91% { opacity: 0.9; transform: translate(2px, 0); clip-path: inset(70% 0 5% 0); }
+  94% { opacity: 0; }
+}
+
+@keyframes glitch-skew {
+  0%, 82%, 100% { transform: none; }
+  84% { transform: skewX(-8deg); }
+  87% { transform: skewX(6deg) translateX(1px); }
+  90% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item.glitch .menu-label {
+    animation: none;
+    text-shadow: 2px 0 #ff5fa2, -2px 0 #00ccff;
+  }
+  .menu-item.glitch .menu-label::before,
+  .menu-item.glitch .menu-label::after { display: none; }
+}
+
+/* Modal do jogo desbloqueado: mantém a proporção 16:9 do tdw-ware e ocupa o ecrã inteiro em ecrãs pequenos. */
+.panel-bonus {
+  width: min(94vw, calc((90vh - 80px) * 16 / 9));
+  gap: 10px;
+  padding: 14px;
+}
+
+.bonus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.bonus-head .hud-btn { pointer-events: auto; }
+
+.bonus-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bonus-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 720px), (max-height: 520px) {
+  .card.bonus { padding: 0; }
+  .panel-bonus {
+    width: 100vw;
+    height: 100dvh;
+    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+    border-radius: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-bonus .gem,
+  .panel-bonus::before { display: none; }
+  .bonus-frame {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+}
+
+/* O modal do jogo desbloqueado fica por cima do botão de som, para o ✕ nunca ficar tapado. */
+.card.bonus { z-index: 5; }
+
+/* "Novo jogo desbloqueado" é mais comprido que as outras opções: menos espaçado, numa só linha. */
+.intro-menu { width: min(440px, 92vw); }
+.menu-item.glitch { white-space: nowrap; letter-spacing: 0.14em; }
+.menu-item.glitch:is(:hover, :focus-visible) { letter-spacing: 0.18em; }
+
+/* Fenda digital: a opção do jogo desbloqueado aparece dentro de um rasgo no ecrã, com estática e brilho. */
+.menu-item.glitch { margin: 18px 0; z-index: 1; }
+
+.menu-item.glitch .menu-label {
+  z-index: 2;
+  color: #ffffff;
+  text-shadow: -1px 0 #ff5fa2, 1px 0 #00ccff, 0 0 14px rgba(155, 123, 255, 0.9);
+  animation-duration: 2.2s;
+}
+
+.menu-item.glitch .menu-label::before,
+.menu-item.glitch .menu-label::after { animation-duration: 2.2s; }
+
+.menu-item.glitch .menu-gem { z-index: 2; }
+
+.rift-glow {
+  position: absolute;
+  inset: -20px -40px;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px #ff5fa2) drop-shadow(0 0 10px #00ccff) drop-shadow(0 0 30px rgba(155, 123, 255, 0.85));
+}
+
+.rift {
+  position: absolute;
+  inset: 0;
+  /* Um vazio escuro ao centro dá profundidade: parece um buraco para outro sítio, não uma faixa. */
+  background:
+    radial-gradient(ellipse 46% 40% at 50% 50%, rgba(2, 0, 8, 0.92), rgba(2, 0, 8, 0.4) 60%, transparent 85%),
+    linear-gradient(90deg, rgba(255, 95, 162, 0.45), rgba(155, 123, 255, 0.2) 50%, rgba(0, 204, 255, 0.45)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
+    var(--static),
+    #07040f;
+  background-size: auto, auto, auto, 96px 96px, auto;
+  clip-path: polygon(0% 50%, 6% 30%, 12% 42%, 20% 18%, 30% 34%, 40% 8%, 50% 26%, 60% 4%, 70% 28%, 80% 12%, 88% 36%, 94% 24%, 100% 50%, 100% 50%, 94% 70%, 88% 58%, 80% 84%, 70% 66%, 60% 92%, 50% 76%, 40% 96%, 30% 70%, 20% 88%, 12% 62%, 6% 72%, 0% 50%);
+  animation:
+    rift-open 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.3) 1.1s both,
+    rift-static 0.32s steps(4) infinite,
+    rift-flicker 2.8s steps(1) 2s infinite;
+}
+
+@keyframes rift-open {
+  0% { clip-path: polygon(0% 50%, 6% 50%, 12% 50%, 20% 50%, 30% 50%, 40% 50%, 50% 50%, 60% 50%, 70% 50%, 80% 50%, 88% 50%, 94% 50%, 100% 50%, 100% 50%, 94% 50%, 88% 50%, 80% 50%, 70% 50%, 60% 50%, 50% 50%, 40% 50%, 30% 50%, 20% 50%, 12% 50%, 6% 50%, 0% 50%); filter: brightness(1); }
+  20% { filter: brightness(3.5); }
+  65% { clip-path: polygon(0% 50%, 6% 20%, 12% 34%, 20% 4%, 30% 24%, 40% 0%, 50% 14%, 60% 2%, 70% 18%, 80% 6%, 88% 26%, 94% 18%, 100% 50%, 100% 50%, 94% 80%, 88% 72%, 80% 96%, 70% 78%, 60% 100%, 50% 88%, 40% 100%, 30% 80%, 20% 100%, 12% 70%, 6% 82%, 0% 50%); }
+  100% { clip-path: polygon(0% 50%, 6% 30%, 12% 42%, 20% 18%, 30% 34%, 40% 8%, 50% 26%, 60% 4%, 70% 28%, 80% 12%, 88% 36%, 94% 24%, 100% 50%, 100% 50%, 94% 70%, 88% 58%, 80% 84%, 70% 66%, 60% 92%, 50% 76%, 40% 96%, 30% 70%, 20% 88%, 12% 62%, 6% 72%, 0% 50%); filter: brightness(1); }
+}
+
+@keyframes rift-static {
+  to { background-position: 0 0, 0 0, 0 0, 96px 48px, 0 0; }
+}
+
+@keyframes rift-flicker {
+  0%, 100% { clip-path: polygon(0% 50%, 6% 30%, 12% 42%, 20% 18%, 30% 34%, 40% 8%, 50% 26%, 60% 4%, 70% 28%, 80% 12%, 88% 36%, 94% 24%, 100% 50%, 100% 50%, 94% 70%, 88% 58%, 80% 84%, 70% 66%, 60% 92%, 50% 76%, 40% 96%, 30% 70%, 20% 88%, 12% 62%, 6% 72%, 0% 50%); }
+  30% { clip-path: polygon(0% 50%, 6% 26%, 12% 40%, 20% 12%, 30% 30%, 40% 14%, 50% 20%, 60% 8%, 70% 22%, 80% 16%, 88% 30%, 94% 28%, 100% 50%, 100% 50%, 94% 74%, 88% 62%, 80% 88%, 70% 70%, 60% 96%, 50% 82%, 40% 90%, 30% 74%, 20% 92%, 12% 60%, 6% 76%, 0% 50%); }
+  62% { clip-path: polygon(0% 50%, 6% 30%, 12% 42%, 20% 18%, 30% 34%, 40% 8%, 50% 26%, 60% 4%, 70% 28%, 80% 12%, 88% 36%, 94% 24%, 100% 50%, 100% 50%, 94% 70%, 88% 58%, 80% 84%, 70% 66%, 60% 92%, 50% 76%, 40% 96%, 30% 70%, 20% 88%, 12% 62%, 6% 72%, 0% 50%); }
+  64% { clip-path: polygon(0% 50%, 6% 20%, 12% 34%, 20% 4%, 30% 24%, 40% 0%, 50% 14%, 60% 2%, 70% 18%, 80% 6%, 88% 26%, 94% 18%, 100% 50%, 100% 50%, 94% 80%, 88% 72%, 80% 96%, 70% 78%, 60% 100%, 50% 88%, 40% 100%, 30% 80%, 20% 100%, 12% 70%, 6% 82%, 0% 50%); }
+  67% { clip-path: polygon(0% 50%, 6% 30%, 12% 42%, 20% 18%, 30% 34%, 40% 8%, 50% 26%, 60% 4%, 70% 28%, 80% 12%, 88% 36%, 94% 24%, 100% 50%, 100% 50%, 94% 70%, 88% 58%, 80% 84%, 70% 66%, 60% 92%, 50% 76%, 40% 96%, 30% 70%, 20% 88%, 12% 62%, 6% 72%, 0% 50%); }
+}
+
+/* A fenda perturba também o título SINAL: de vez em quando, uma interferência curta. */
+.intro.rift-on .intro-title { animation: rise 0.9s ease both, title-rift 5.5s steps(1) 2.5s infinite; }
+
+@keyframes title-rift {
+  0%, 93%, 100% { transform: none; filter: none; }
+  94% { transform: translateX(-7px) skewX(5deg); filter: hue-rotate(60deg); }
+  95% { transform: translateX(6px) skewX(-3deg); }
+  96% { transform: translateX(-2px); filter: hue-rotate(-40deg); }
+  97% { transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rift { animation: none; }
+  .intro.rift-on .intro-title { animation: none; }
+}
+
+/* Na opção desbloqueada, a fenda já marca a seleção: sem barra por baixo nem cristais dos lados. */
+.menu-item.glitch .menu-gem,
+.menu-item.glitch::before,
+.menu-item.glitch::after { display: none; }
+
+/* Com o rato por cima (ou o foco do teclado), o sinal desfaz-se: as cópias magenta e ciano ficam sempre
+   visíveis, cortadas em fatias que mudam várias vezes por segundo, e o texto treme sem parar.
+   Usa :hover e :focus-visible (e não a seleção do menu) para o efeito não ficar preso depois de fechar o modal. */
+.menu-item.glitch:is(:hover, :focus-visible) .menu-label {
+  animation: glitch-shake 0.32s steps(1) infinite;
+  text-shadow: -3px 0 #ff5fa2, 3px 0 #00ccff, 0 0 20px rgba(155, 123, 255, 1);
+}
+
+.menu-item.glitch:is(:hover, :focus-visible) .menu-label::before {
+  opacity: 0.95;
+  animation: glitch-slice-a 0.4s steps(1) infinite;
+}
+
+.menu-item.glitch:is(:hover, :focus-visible) .menu-label::after {
+  opacity: 0.95;
+  animation: glitch-slice-b 0.34s steps(1) infinite;
+}
+
+.menu-item.glitch:is(:hover, :focus-visible) .rift { animation-duration: 0.9s, 0.12s, 0.6s; }
+
+@keyframes glitch-shake {
+  0% { transform: none; }
+  12% { transform: translate(-2px, 1px) skewX(-8deg); }
+  25% { transform: translate(3px, -1px); }
+  37% { transform: translate(-1px, 0) skewX(5deg); }
+  50% { transform: translate(1px, 1px); }
+  62% { transform: translate(-3px, -1px) skewX(-3deg); }
+  75% { transform: translate(2px, 0); }
+  87% { transform: translate(0, -1px) skewX(6deg); }
+}
+
+@keyframes glitch-slice-a {
+  0% { transform: translate(-4px, 0); clip-path: inset(0 0 70% 0); }
+  20% { transform: translate(5px, -1px); clip-path: inset(30% 0 45% 0); }
+  40% { transform: translate(-6px, 1px); clip-path: inset(62% 0 10% 0); }
+  60% { transform: translate(3px, 0); clip-path: inset(12% 0 60% 0); }
+  80% { transform: translate(-3px, -1px); clip-path: inset(48% 0 24% 0); }
+}
+
+@keyframes glitch-slice-b {
+  0% { transform: translate(4px, 1px); clip-path: inset(55% 0 15% 0); }
+  25% { transform: translate(-5px, 0); clip-path: inset(5% 0 75% 0); }
+  50% { transform: translate(6px, -1px); clip-path: inset(38% 0 38% 0); }
+  75% { transform: translate(-2px, 1px); clip-path: inset(75% 0 2% 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item.glitch:is(:hover, :focus-visible) .menu-label,
+  .menu-item.glitch:is(:hover, :focus-visible) .menu-label::before,
+  .menu-item.glitch:is(:hover, :focus-visible) .menu-label::after { animation: none; }
+}
+
+/* Homenagem aos professores: as iniciais acesas como estrelas, com o nome por baixo, uma a uma. */
+.tribute-stars,
+.constellation-stars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tribute-stars li,
+.constellation-stars li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 96px;
+  animation: star-in 0.9s ease both;
+}
+
+.tribute-initials {
+  font: 600 clamp(1.8rem, 5vw, 2.6rem) var(--font-display);
+  letter-spacing: 0.08em;
+  color: #eefbff;
+  text-shadow: 0 0 10px rgba(0, 204, 255, 0.9), 0 0 28px rgba(0, 204, 255, 0.5), -1px 0 #ff5fa2, 1px 0 #00ccff;
+}
+
+.tribute-name {
+  font: 500 0.78rem var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.panel-tribute { width: min(100%, 720px); gap: 22px; }
+.tribute-line { color: var(--accent); font-size: 1.05rem; }
+
+@keyframes star-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); filter: brightness(3); }
+  60% { opacity: 1; filter: brightness(1.8); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* Na cena final, a constelação fica no terço de cima, por cima do logótipo. */
+.constellation {
+  position: fixed;
+  top: 9vh;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.constellation-stars .tribute-initials { font-size: clamp(1.3rem, 3.4vw, 1.9rem); }
+
+/* Sinal ainda por encontrar: estrela apagada. */
+li.missing .tribute-initials { color: #5b6b80; text-shadow: none; opacity: 0.6; }
+li.missing .tribute-name { opacity: 0.5; }
+.tribute-progress,
+.end-signals { font: 500 0.8rem var(--font-mono); letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+.constellation-stars .tribute-name { color: #c9d4e4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tribute-stars li,
+  .constellation-stars li { animation: none; }
+}

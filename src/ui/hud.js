@@ -5,6 +5,24 @@ import sinalUrl from '../assets/sinal-logo.svg';
 import texts, { format } from '../content/index.js';
 
 const ui = texts.ui;
+
+// Ruído de estática para o interior da fenda digital, gerado uma vez e usado como fundo em CSS.
+function staticNoise() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const g = c.getContext('2d');
+  const img = g.createImageData(96, 96);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random() * 255;
+    img.data[i] = v * (0.6 + Math.random() * 0.4);
+    img.data[i + 1] = v * 0.5;
+    img.data[i + 2] = v;
+    img.data[i + 3] = Math.random() < 0.55 ? 255 : 0;
+  }
+  g.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+document.documentElement.style.setProperty('--static', `url(${staticNoise()})`);
 // Os textos vêm de ficheiros de tradução: escapam-se antes de entrar no HTML.
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -12,7 +30,7 @@ const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 
 const SOUND_FX = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>';
 const SOUND_OFF ='<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6"/><path d="m22 9-5 6"/>';
 
-export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSound, onNavigate, sound: soundState }) {
+export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSound, onNavigate, onBonus, onRiftHover, onTribute, foundSignals = () => new Set(), sound: soundState }) {
   const el = document.createElement('div');
   el.className = 'hud';
   el.innerHTML = `
@@ -93,14 +111,43 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
         <p id="end-line" class="end-line"></p>
         <p class="end-sub"></p>
         <p class="end-count"></p>
+        <p class="end-signals"></p>
         <img class="logo logo-end" src="${logoUrl}" alt="${esc(ui.logoAlt)}" width="1106" height="426" />
         <h2 class="end-course"></h2>
         <p class="end-school"></p>
         <p class="end-details"></p>
         <div class="end-actions">
           <a class="card-btn end-link" target="_blank" rel="noopener"></a>
-          <button type="button" class="card-btn end-again">${esc(ui.playAgain)}</button>
+          <button type="button" class="card-btn end-again">${esc(ui.backToMenu)}</button>
           <button type="button" class="card-btn end-info">${esc(texts.info.button)}</button>
+        </div>
+      </div>
+    </section>
+    <div class="constellation" hidden aria-live="polite">
+      <p class="eyebrow constellation-caption"></p>
+      <ul class="constellation-stars"></ul>
+    </div>
+    <section class="card tribute" hidden role="dialog" aria-modal="true" aria-labelledby="tribute-title">
+      <div class="panel panel-tribute">
+        <span class="gem" aria-hidden="true"></span>
+        <h2 id="tribute-title" class="panel-title tribute-title"></h2>
+        <ul class="tribute-stars"></ul>
+        <p class="tribute-line"></p>
+        <p class="tribute-progress"></p>
+        <button type="button" class="card-btn tribute-close">${esc(ui.close)}</button>
+      </div>
+    </section>
+    <section class="card bonus" hidden role="dialog" aria-modal="true" aria-labelledby="bonus-title">
+      <div class="panel panel-bonus">
+        <span class="gem" aria-hidden="true"></span>
+        <div class="bonus-head">
+          <h2 id="bonus-title" class="eyebrow">${esc(ui.bonusTitle)}</h2>
+          <button type="button" class="hud-btn bonus-close" aria-label="${esc(ui.close)}" title="${esc(ui.close)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="bonus-frame">
+          <iframe title="${esc(ui.bonusTitle)}" allow="autoplay; fullscreen" src="about:blank"></iframe>
         </div>
       </div>
     </section>
@@ -219,6 +266,80 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
   };
   $('.info-close').addEventListener('click', closeInfo);
   $('.end-info').addEventListener('click', (e) => openInfo(e.currentTarget));
+
+  // Jogo desbloqueado: o tdw-ware num iframe, que só carrega ao abrir e é descarregado ao fechar
+  // (assim não pesa no arranque e o som dele para quando se fecha).
+  const bonus = $('.bonus');
+  const frame = bonus.querySelector('iframe');
+  let bonusOpener = null;
+  const closeBonus = () => {
+    if (bonus.hidden) return;
+    frame.src = 'about:blank';
+    bonus.classList.remove('on');
+    bonus.hidden = true;
+    onBonus?.(false);
+    bonusOpener?.focus({ preventScroll: true });
+  };
+  const openBonus = (opener) => {
+    bonusOpener = opener;
+    bonus.hidden = false;
+    frame.src = `${import.meta.env.BASE_URL}tdw-ware/index.html`;
+    requestAnimationFrame(() => requestAnimationFrame(() => bonus.classList.add('on')));
+    onRiftHover?.(false);
+    onBonus?.(true);
+    frame.focus();
+  };
+  $('.bonus-close').addEventListener('click', closeBonus);
+
+  // Easter egg em homenagem aos professores: escrever "TDW" no menu inicial abre um cartão com os sinais
+  // escondidos. Os professores já encontrados aparecem acesos; os que faltam, como uma estrela apagada.
+  const tribute = texts.tribute;
+  const tributeCard = $('.tribute');
+  let tributeOpener = null;
+  const starItem = (p, i, delay) => {
+    const li = document.createElement('li');
+    li.style.animationDelay = `${delay + i * 0.35}s`;
+    if (foundSignals().has(p.initials)) {
+      li.append(make('span', 'tribute-initials', p.initials), make('span', 'tribute-name', p.name));
+    } else {
+      li.classList.add('missing');
+      li.append(make('span', 'tribute-initials', '?'), make('span', 'tribute-name', tribute.unknown));
+    }
+    return li;
+  };
+  const progressLine = () => format(tribute.progress, { n: foundSignals().size, total: tribute.professors.length });
+  const closeTribute = () => {
+    if (tributeCard.hidden) return;
+    tributeCard.classList.remove('on');
+    tributeCard.hidden = true;
+    tributeOpener?.focus({ preventScroll: true });
+  };
+  const openTribute = () => {
+    if (!tributeCard.hidden) return;
+    tributeOpener = document.activeElement;
+    $('.tribute-title').textContent = tribute.secretTitle;
+    $('.tribute-line').textContent = tribute.secretLine;
+    $('.tribute-progress').textContent = progressLine();
+    $('.tribute-stars').replaceChildren(...tribute.professors.map((p, i) => starItem(p, i, 0.5)));
+    tributeCard.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => tributeCard.classList.add('on')));
+    $('.tribute-close').focus({ preventScroll: true });
+    onTribute?.(tribute.professors.map((p) => foundSignals().has(p.initials)));
+  };
+  $('.tribute-close').addEventListener('click', closeTribute);
+  let typed = '';
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeTribute();
+    if (!el.classList.contains('intro-on') || e.key.length !== 1) return;
+    typed = (typed + e.key.toUpperCase()).slice(-3);
+    if (typed === 'TDW') {
+      typed = '';
+      openTribute();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeBonus();
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !info.hidden) closeInfo();
   });
@@ -228,7 +349,7 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
   return {
     // Ecrã inicial com menu de jogo: setas para escolher, Enter para confirmar.
     // Com `resume` (a meio do jogo) há "Continuar" e "Recomeçar". Resolve com 'resume' ou 'restart'.
-    showIntro(intro, { resume = false } = {}) {
+    showIntro(intro, { resume = false, unlocked = false } = {}) {
       const section = $('.intro');
       const title = $('.intro-title');
       title.querySelector('img').alt = intro.title;
@@ -241,19 +362,38 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
       );
 
       const choices = resume
-        ? [[ui.continue, 'resume'], [ui.restart, 'restart'], [texts.info.button, 'info']]
-        : [[intro.button, 'resume'], [texts.info.button, 'info']];
+        ? [[ui.continue, 'resume'], [ui.restart, 'restart']]
+        : [[intro.button, 'resume']];
+      // Depois de acabar o SINAL, aparece a opção do jogo desbloqueado, com efeito glitch.
+      if (unlocked) choices.push([ui.unlocked, 'bonus']);
+      choices.push([texts.info.button, 'info']);
       const menu = $('.intro-menu');
       const items = choices.map(([label, choice], i) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'menu-item';
+        b.className = choice === 'bonus' ? 'menu-item glitch' : 'menu-item';
         b.dataset.choice = choice;
         b.style.animationDelay = `${0.45 + intro.lines.length * 0.25 + i * 0.08}s`;
-        b.append(make('span', 'menu-gem'), make('span', 'menu-label', label), make('span', 'menu-gem'));
+        const text = make('span', 'menu-label', label);
+        text.dataset.text = label;
+        if (choice === 'bonus') {
+          // A fenda digital: o brilho fica num invólucro, porque o recorte dentado cortaria a sombra.
+          const glow = make('span', 'rift-glow');
+          glow.setAttribute('aria-hidden', 'true');
+          glow.append(make('span', 'rift'));
+          b.append(glow);
+          // Ruídos de interferência enquanto o rato ou o foco do teclado estiverem na fenda.
+          b.addEventListener('pointerenter', () => onRiftHover?.(true));
+          b.addEventListener('pointerleave', () => onRiftHover?.(false));
+          b.addEventListener('focus', () => b.matches(':focus-visible') && onRiftHover?.(true));
+          b.addEventListener('blur', () => onRiftHover?.(false));
+        }
+        b.append(make('span', 'menu-gem'), text, make('span', 'menu-gem'));
         return b;
       });
       menu.replaceChildren(...items);
+      // Com o jogo desbloqueado, a fenda também perturba o título de vez em quando.
+      section.classList.toggle('rift-on', unlocked);
 
       let current = -1;
       const select = (i, { sound = true, focus = true } = {}) => {
@@ -289,6 +429,7 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
         const done = (choice) => {
           section.classList.add('out');
           el.classList.remove('intro-on');
+          onRiftHover?.(false);
           menu.onkeydown = null;
           setTimeout(() => {
             if (section.classList.contains('out')) section.hidden = true;
@@ -296,7 +437,11 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
           resolve(choice);
         };
         for (const b of items) {
-          b.onclick = () => (b.dataset.choice === 'info' ? openInfo(b) : done(b.dataset.choice));
+          b.onclick = () => {
+            if (b.dataset.choice === 'info') openInfo(b);
+            else if (b.dataset.choice === 'bonus') openBonus(b);
+            else done(b.dataset.choice);
+          };
         }
         setTimeout(() => select(0, { sound: false }), 100);
       });
@@ -315,6 +460,18 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
     // Esconde o HUD do jogo (semestre, nível e botões) durante a cena final.
     setChrome(on) {
       el.classList.toggle('finale-on', !on);
+    },
+    // Cena final: cinco estrelas, uma por professor, a aparecer por cima do logótipo TDW.
+    // Só as encontradas acendem; com todas, a legenda passa a ser a homenagem completa.
+    showConstellation() {
+      const box = $('.constellation');
+      const all = foundSignals().size >= tribute.professors.length;
+      $('.constellation-caption').textContent = all ? tribute.constellation : progressLine();
+      $('.constellation-stars').replaceChildren(...tribute.professors.map((p, i) => starItem(p, i, 0.2)));
+      box.hidden = false;
+    },
+    hideConstellation() {
+      $('.constellation').hidden = true;
     },
     showSkip(on) {
       $('[data-action="skip"]').hidden = !on;
@@ -350,7 +507,8 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
       $('.zone-items').querySelectorAll('li').forEach((li, i) => (li.style.animationDelay = `${0.35 + i * 0.06}s`));
       return openCard($('.zone'), $('.zone .card-btn'));
     },
-    showEnd(end, towers) {
+    showEnd(end, towers, signals = 0) {
+      $('.end-signals').textContent = format(tribute.endCount, { n: signals, total: tribute.professors.length });
       $('.end-line').textContent = end.line;
       $('.end-sub').textContent = end.sub;
       $('.end-count').textContent = format(end.count, { n: towers });

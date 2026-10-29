@@ -20,8 +20,11 @@
     "soundStateNone": "Som: desligado",
     "continue": "Continuar",
     "restart": "Recomeçar",
-    "playAgain": "Jogar de novo",
-    "logoAlt": "TDW"
+    "logoAlt": "TDW",
+    "backToMenu": "Voltar ao menu",
+    "unlocked": "Novo jogo desbloqueado",
+    "bonusTitle": "TDW Ware",
+    "close": "Fechar"
   },
   "intro": {
     "title": "SINAL",
@@ -71,6 +74,7 @@
         "title": "Desenvolvimento",
         "text": [
           "O SINAL foi feito de raiz durante a TDW JAM 2026, a 29 e 30 de outubro de 2026.",
+          "Para esta jam desenvolvemos dois jogos independentes, o SINAL e o TDW Ware, e integrámo-los um no outro: o TDW Ware desbloqueia-se depois de terminar o SINAL e passa a abrir-se a partir do menu principal.",
           "A equipa criou o conceito, as regras e a progressão do SINAL, escolheu as bibliotecas, as peças, as zonas, o estilo visual, o som e a acessibilidade. Recolheu a informação sobre o curso nas fontes oficiais, reviu e editou os textos, definiu a identidade visual, do logótipo à cor de destaque, e testou cada versão do jogo, decidindo o que mudar na jogabilidade e na interface.",
           "Toda a geometria 3D é gerada em código, sem modelos externos. A música e os efeitos sonoros são sintetizados no momento com a Web Audio API, sem ficheiros de áudio. Os níveis foram verificados com um solver próprio, que confirma que cada um tem solução.",
           "O código foi escrito com a ajuda de um assistente de programação com IA generativa, que usámos para acelerar o desenvolvimento."
@@ -83,7 +87,8 @@
           "Vite e Vitest: compilação e testes, só no desenvolvimento. Licença MIT, © VoidZero Inc. e contribuidores.",
           "Assistente de programação com IA generativa, usado durante o desenvolvimento.",
           "Logótipo TDW: Licenciatura em Tecnologias e Desenvolvimento Web, FMAD · UTPORTO.",
-          "Tipografia: Chakra Petch (© The Chakra Petch Project Authors), IBM Plex Sans e IBM Plex Mono (© IBM Corp.). Licença SIL Open Font License 1.1, incluídas no jogo através do Fontsource."
+          "Tipografia: Chakra Petch (© The Chakra Petch Project Authors), IBM Plex Sans e IBM Plex Mono (© IBM Corp.). Licença SIL Open Font License 1.1, incluídas no jogo através do Fontsource.",
+          "TDW Ware, a outra iteração da equipa para a TDW JAM 2026, desbloqueia-se ao terminar o SINAL. Usa Phaser 3 (MIT), arte e sons da Kenney (CC0), música de Juhani Junkala (CC0) e as fontes Press Start 2P, Lora, Work Sans e Space Mono (SIL OFL 1.1)."
         ]
       }
     ],
@@ -250,5 +255,41 @@
     "details": "180 ECTS · 6 semestres · Vila do Conde",
     "link": "https://www.esmad.ipp.pt/ensino/licenciatura/1284",
     "linkLabel": "Ver a página do curso"
+  },
+  "tribute": {
+    "professors": [
+      {
+        "name": "Professor Ricardo Queirós",
+        "initials": "RQ",
+        "level": "02"
+      },
+      {
+        "name": "Professor Mário Pinto",
+        "initials": "MP",
+        "level": "05"
+      },
+      {
+        "name": "Professor Lino Oliveira",
+        "initials": "LO",
+        "level": "07"
+      },
+      {
+        "name": "Professora Teresa Terroso",
+        "initials": "TT",
+        "level": "10"
+      },
+      {
+        "name": "Professor Jorge Lima",
+        "initials": "JL",
+        "level": "12"
+      }
+    ],
+    "found": "Sinal escondido {n}/{total} · Obrigado, {name}.",
+    "progress": "Encontraste {n} de {total} sinais escondidos",
+    "endCount": "Sinais escondidos: {n}/{total}",
+    "unknown": "Por encontrar",
+    "secretTitle": "Obrigado",
+    "secretLine": "Aos professores envolvidos",
+    "constellation": "Professores envolvidos nestes projetos"
   }
 }
