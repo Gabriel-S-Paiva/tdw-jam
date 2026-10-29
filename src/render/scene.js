@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { materials } from './materials.js';
 
 // Renderer, câmara ortográfica isométrica e luz base.
 export function createScene(container) {
@@ -9,6 +11,11 @@ export function createScene(container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
+
+  // Ambiente gerado em código, só para os reflexos dos espelhos (não ilumina o resto da cena).
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  materials.mirrorGlass.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05070c);

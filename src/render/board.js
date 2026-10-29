@@ -51,8 +51,9 @@ const geo = {
   tick: new THREE.BoxGeometry(0.06, 0.02, 0.14),
   railArrow: new THREE.ConeGeometry(0.07, 0.16, 3),
   mirrorPrism: mirrorPrismGeometry(),
-  mirrorFace: new THREE.PlaneGeometry(MIRROR_S * 2 * Math.SQRT2, MIRROR_H),
-  mirrorEdge: new THREE.BoxGeometry(MIRROR_S * 2 * Math.SQRT2, 0.025, 0.04),
+  mirrorFace: new THREE.PlaneGeometry(MIRROR_S * 2 * Math.SQRT2 - 0.04, MIRROR_H - 0.04),
+  frameH: new THREE.BoxGeometry(MIRROR_S * 2 * Math.SQRT2, 0.035, 0.035),
+  frameV: new THREE.BoxGeometry(0.035, MIRROR_H, 0.035),
   block: new THREE.BoxGeometry(0.86, 0.56, 0.86),
   emitterBody: new THREE.CylinderGeometry(0.22, 0.3, 0.7, 6),
   emitterNozzle: new THREE.BoxGeometry(0.16, 0.16, 0.36),
@@ -124,15 +125,37 @@ function buildMirror(piece) {
   const pivot = new THREE.Group();
   const body = mesh(geo.mirrorPrism, materials.mirrorBack);
   body.position.y = 0.12;
-  const face = mesh(geo.mirrorFace, materials.mirrorFace, { cast: false });
-  face.position.set(0.012, 0.12 + MIRROR_H / 2, -0.012);
-  face.rotation.y = (3 * Math.PI) / 4;
-  const edge = new THREE.Mesh(geo.mirrorEdge, materials.marker);
-  edge.position.set(0.012, 0.12 + MIRROR_H + 0.01, -0.012);
-  edge.rotation.y = -Math.PI / 4;
-  pivot.add(body, face, edge);
+
+  // Face espelhada com moldura metálica, na hipotenusa do prisma, virada para nordeste.
+  const panel = new THREE.Group();
+  panel.position.set(0.014, 0.12 + MIRROR_H / 2, -0.014);
+  panel.rotation.y = (3 * Math.PI) / 4;
+  const glass = materials.mirrorGlass.clone();
+  const face = mesh(geo.mirrorFace, glass, { cast: false });
+  face.position.z = 0.004;
+  panel.add(face);
+  const w = MIRROR_S * Math.SQRT2;
+  for (const y of [-MIRROR_H / 2, MIRROR_H / 2]) {
+    const bar = mesh(geo.frameH, materials.mirrorFrame);
+    bar.position.y = y;
+    panel.add(bar);
+  }
+  for (const x of [-w, w]) {
+    const bar = mesh(geo.frameV, materials.mirrorFrame);
+    bar.position.x = x;
+    panel.add(bar);
+  }
+  // Brilho onde o feixe reflete, dentro do vidro (o centro da célula fica sobre a face).
+  const spark = new THREE.Mesh(geo.mirrorFace, materials.mirrorGlow.clone());
+  spark.position.set(0, BEAM_Y - (0.12 + MIRROR_H / 2), 0.008);
+  panel.add(spark);
+  pivot.add(body, panel);
   g.add(pivot);
+
   g.userData.pivot = pivot;
+  g.userData.glass = glass;
+  g.userData.spark = spark;
+  g.userData.hit = 0;
   return g;
 }
 
@@ -332,6 +355,7 @@ export function createBoard(level, initial) {
   );
 
   function setState(state, result) {
+    const bounced = new Set(result.bounces.map((b) => b.id));
     for (const piece of level.pieces) {
       const view = views.get(piece.id);
       if (view.userData.pivot) {
@@ -347,6 +371,7 @@ export function createBoard(level, initial) {
         cellToWorld(level, c.x, c.y, view.userData.target);
       }
       if (piece.type === 'tower') view.userData.lit = result.lit.has(piece.id);
+      if (piece.type === 'mirror') view.userData.hitGoal = bounced.has(piece.id) ? 1 : 0;
     }
   }
 
@@ -393,7 +418,17 @@ export function createBoard(level, initial) {
     for (const view of views.values()) {
       const { pivot, crystal, light, spin, disc, target } = view.userData;
       if (target) view.position.lerp(target, 1 - Math.exp(-dt * 12));
-      if (pivot) pivot.rotation.y += (view.userData.angle - pivot.rotation.y) * k;
+      if (pivot) {
+        pivot.rotation.y += (view.userData.angle - pivot.rotation.y) * k;
+        // Levanta um pouco enquanto roda e volta a assentar.
+        pivot.position.y = Math.min(Math.abs(view.userData.angle - pivot.rotation.y), 1) * 0.1;
+      }
+      if (view.userData.glass) {
+        const u = view.userData;
+        u.hit += (u.hitGoal - u.hit) * (1 - Math.exp(-dt * 8));
+        u.glass.emissiveIntensity = 0.35 + u.hit * 0.35;
+        u.spark.material.opacity = u.hit * (0.8 + Math.sin(t * 5 + view.position.x * 3) * 0.2);
+      }
       if (spin) spin.rotation.y += dt * 0.8;
       if (disc) disc.material.opacity = 0.55 + Math.sin(t * 3 + view.position.x) * 0.2;
       if (crystal) {
