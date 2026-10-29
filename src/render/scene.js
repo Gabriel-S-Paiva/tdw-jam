@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { materials } from './materials.js';
 
 // Renderer, câmara ortográfica isométrica e luz base.
@@ -52,11 +56,15 @@ export function createScene(container) {
 
   let fitBox = new THREE.Box3(new THREE.Vector3(-3, 0, -3), new THREE.Vector3(3, 1, 3));
 
+  let baseZoom = 1;
+  let boost = 1;
+
   // Ajusta o zoom para a caixa caber no ecrã com margem.
   function fit() {
     const w = container.clientWidth;
     const h = container.clientHeight;
     renderer.setSize(w, h, false);
+    composer?.setSize(w, h);
     const aspect = w / h;
     camera.left = -aspect;
     camera.right = aspect;
@@ -78,7 +86,8 @@ export function createScene(container) {
       mx = Math.max(mx, Math.abs(v.x));
       my = Math.max(my, Math.abs(v.y));
     }
-    camera.zoom = 0.82 / Math.max(mx, my);
+    baseZoom = 0.82 / Math.max(mx, my);
+    camera.zoom = baseZoom * boost;
     camera.updateProjectionMatrix();
   }
 
@@ -106,8 +115,50 @@ export function createScene(container) {
     placeCamera();
   }
 
+  // Bloom: só o que está aceso passa o limiar (feixe, torres, reflexos, portais).
+  // A imagem intermédia usa MSAA, para as arestas ficarem suaves como sem bloom.
+  const bloomTarget = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType });
+  const composer = new EffectComposer(renderer, bloomTarget);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.3, 0.95);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  let useBloom = true;
+
+  // Qualidade reduzida automática: se a média de fps cair abaixo de 45, desliga o bloom e baixa a resolução.
+  let frames = 0;
+  let since = performance.now();
+  let checked = false;
+  function watchFps() {
+    if (checked) return;
+    frames++;
+    const now = performance.now();
+    if (now - since < 3000) return;
+    const fps = (frames * 1000) / (now - since);
+    if (fps < 45) {
+      useBloom = false;
+      renderer.setPixelRatio(1);
+      fit();
+    }
+    checked = true;
+  }
+
+  function render() {
+    watchFps();
+    if (useBloom) composer.render();
+    else renderer.render(scene, camera);
+  }
+
   window.addEventListener('resize', fit);
   fit();
+
+  // Aproximação extra sobre o enquadramento normal (1 = caixa inteira no ecrã), para a cena final.
+  function setBoost(b) {
+    boost = b;
+    camera.zoom = baseZoom * boost;
+    camera.updateProjectionMatrix();
+  }
 
   // Cor de fundo e do nevoeiro de cada zona.
   function setTheme(color) {
@@ -115,5 +166,5 @@ export function createScene(container) {
     scene.fog.color.setHex(color);
   }
 
-  return { renderer, scene, camera, frame, setDrift, shakeCamera, setTheme, update, reduceMotion };
+  return { renderer, scene, camera, render, frame, setBoost, setDrift, shakeCamera, setTheme, update, reduceMotion };
 }

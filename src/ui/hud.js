@@ -312,6 +312,10 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
       facts.classList.add('on');
       if (ms) factTimer = setTimeout(() => facts.classList.remove('on'), ms);
     },
+    // Esconde o HUD do jogo (semestre, nível e botões) durante a cena final.
+    setChrome(on) {
+      el.classList.toggle('finale-on', !on);
+    },
     showSkip(on) {
       $('[data-action="skip"]').hidden = !on;
     },
@@ -342,7 +346,7 @@ export function createHud(root, { onUndo, onReset, onHint, onSkip, onMenu, onSou
       $('.zone-name').textContent = zone.name;
       $('.zone-line').textContent = zone.line;
       list($('.zone-items'), zone.items);
-      // As cadeiras aparecem uma a uma, como as torres a acender.
+      // As unidades curriculares aparecem uma a uma, como as torres a acender.
       $('.zone-items').querySelectorAll('li').forEach((li, i) => (li.style.animationDelay = `${0.35 + i * 0.06}s`));
       return openCard($('.zone'), $('.zone .card-btn'));
     },

@@ -2,38 +2,46 @@
 
 ![Ecrã inicial do SINAL](docs/images/menu.jpg)
 
-SINAL é um puzzle de luz num mundo isométrico de pedra. Rodas espelhos, divides a luz com prismas, envias-a por portais e deslizas peças em carris até acender todas as torres de cada nível. Os 12 níveis seguem os seis semestres da Licenciatura em Tecnologias e Desenvolvimento Web (FMAD · UTPORTO), e cada torre acesa mostra uma parte do curso.
+SINAL é um puzzle de luz feito pela equipa NaN Stop para a TDW JAM 2026. Joga-se no browser, sem instalação nem conta.
 
-Feito pela equipa NaN Stop para a TDW JAM 2026, uma game jam de 24 horas.
+## Sinopse
 
-Corre no browser, sem instalação nem conta.
+A TDW JAM pedia um jogo que desse a conhecer a nova Licenciatura em Tecnologias e Desenvolvimento Web (FMAD · UTPORTO) a futuros estudantes.
+O SINAL parte de uma pergunta que qualquer pessoa, a escolher um curso, conhece bem: que caminho seguir? No jogo, esse caminho é um feixe de luz que o jogador encaminha até acender as torres de cada nível.
+
+O curso está na própria estrutura do jogo: os três anos da licenciatura são três zonas e os seis semestres são os doze níveis. Cada torre acesa revela uma frase sobre uma unidade curricular desse semestre, e no fim de cada ano aparece o nome das unidades curriculares que se estudam.
+
+O mundo também muda de ano para ano. No 1.º ano é um esboço em planta técnica, no 2.º ganha painéis e cor, no 3.º os painéis acendem-se por dentro. As três zonas chamam-se Estrutura, Forma e Movimento, a ordem em que se aprende a construir para a web.
+
+Para ninguém ficar a meio do curso por causa de um puzzle difícil, há dicas e, ao fim de alguns minutos, a opção de avançar.
 
 ## Como se joga
 
-![Nível 8, com prismas e dois pares de portais](docs/images/nivel.jpg)
+O objetivo de cada nível é acender todas as torres ao mesmo tempo. Clica ou toca numa peça para a rodar, ou arrasta as peças com setas ao longo do carril. Não há tempo limite e podes desfazer quantas jogadas quiseres.
 
-O nível fica resolvido quando todas as torres estão acesas ao mesmo tempo. Não há tempo limite nem penalizações, e podes desfazer quantas jogadas quiseres.
+| Peça    | O que faz                                                                  |
+| ------- | -------------------------------------------------------------------------- |
+| Espelho | Reflete a luz por uma face. Por trás, trava-a.                             |
+| Prisma  | Divide a luz em dois feixes.                                               |
+| Portal  | Envia a luz para o outro portal da mesma cor.                              |
+| Bloco   | Trava a luz.                                                               |
+| Torre   | Acende quando a luz lhe chega. Se tiver um portão, só aceita luz desse lado. |
 
-| Peça    | O que faz                                                                            |
-| ------- | ------------------------------------------------------------------------------------ |
-| Emissor | Lança a luz numa direção fixa.                                                       |
-| Espelho | Reflete a luz por uma face e trava-a por trás. Roda 90° a cada clique.               |
-| Prisma  | Divide a luz em dois feixes, um para cada lado. Roda entre dois eixos.               |
-| Portal  | Envia a luz para o outro portal do par, que tem a mesma cor e a mesma forma de anel. |
-| Bloco   | Trava a luz.                                                                         |
-| Torre   | Acende quando a luz lhe chega. Se tiver um portão, só acende com luz desse lado.     |
+Quando uma peça aparece pela primeira vez, uma frase curta explica o que faz. No teclado, as setas escolhem a peça, Espaço roda ou desliza, Z desfaz, R reinicia e H pede uma dica.
 
-As peças com base redonda rodam. As de base quadrada com setas deslizam pelo carril. A forma da base distingue-as, para não depender só da cor.
+![Dica: o anel ciano marca a peça a mexer](docs/images/dica.jpg)
 
-Com o rato ou o dedo, clica numa peça para a rodar ou arrasta-a pelo carril. No teclado, as setas escolhem a peça, Espaço roda ou desliza, Z desfaz e R reinicia.
+Se ficares preso, a lâmpada no canto inferior direito mostra a próxima peça a mexer. Ao fim de 3 minutos no mesmo nível aparece "Avançar nível", e os factos do curso aparecem na mesma. O jogo lembra-se do nível onde ias: ao voltar, escolhe "Continuar".
 
 ## O curso dentro do jogo
 
-![Card de fim de nível com o semestre e o facto da torre](docs/images/nivel-concluido.jpg)
+| 1.º ano · Estrutura | 2.º ano · Forma | 3.º ano · Movimento |
+| --- | --- | --- |
+| ![Zona do 1.º ano](docs/images/zona-1.jpg) | ![Zona do 2.º ano](docs/images/zona-2.jpg) | ![Zona do 3.º ano](docs/images/zona-3.jpg) |
 
-O jogo tem três zonas, uma por cada ano do curso, e cada par de níveis corresponde a um semestre. Quando uma torre acende, aparece uma frase sobre uma cadeira desse semestre. No fim de cada nível há um resumo, e no fim de cada ano um cartão com os nomes das cadeiras. A informação veio da [página do curso na ESMAD](https://www.esmad.ipp.pt/ensino/licenciatura/1284) e da [ficha da DGES](https://www.dges.gov.pt/guias/detcursopi.asp?codc=L381&code=3331).
+![Fim de nível, com o semestre e a frase sobre a unidade curricular](docs/images/nivel-concluido.jpg)
 
-O botão Informações, no menu inicial e no ecrã final, junta o objetivo, as instruções, a equipa e os créditos.
+A informação sobre o curso veio da [página da licenciatura na ESMAD](https://www.esmad.ipp.pt/ensino/licenciatura/1284) e da [ficha da DGES](https://www.dges.gov.pt/guias/detcursopi.asp?codc=L381&code=3331). O botão Informações, no menu inicial e no ecrã final, junta o objetivo, as instruções, a equipa e os créditos.
 
 ![Painel de informações](docs/images/informacoes.jpg)
 
@@ -51,78 +59,24 @@ npm install
 npm run dev
 ```
 
-O jogo abre em `http://localhost:5173/`.
+O jogo abre em [http://localhost:5173/](http://localhost:5173/). Para saltar diretamente para uma parte do jogo, abre um destes endereços e carrega em Começar:
 
-| Comando           | O que faz                                                  |
-| ----------------- | ---------------------------------------------------------- |
-| `npm run dev`     | Servidor de desenvolvimento com recarga automática         |
-| `npm test`        | Testes da propagação da luz, das peças e do conteúdo       |
-| `npm run solve`   | Resolve todos os níveis e falha se algum não tiver solução |
-| `npm run build`   | Gera a versão publicada em `dist/`                         |
-| `npm run preview` | Serve o `dist/` para testar o build                        |
+| Atalho | Abre |
+| --- | --- |
+| [?nivel=1](http://localhost:5173/?nivel=1) | Nível 1 (1.º ano) |
+| [?nivel=5](http://localhost:5173/?nivel=5) | Nível 5, o prisma (2.º ano) |
+| [?nivel=7](http://localhost:5173/?nivel=7) | Nível 7, os portais |
+| [?nivel=9](http://localhost:5173/?nivel=9) | Nível 9, os carris (3.º ano) |
+| [?nivel=12](http://localhost:5173/?nivel=12) | Nível 12, o último |
+| [?final](http://localhost:5173/?final) | Cena final e ecrã final |
 
-## Estrutura
-
-```
-src/
-  engine/    lógica da grelha e da luz, sem Three.js nem DOM
-  render/    cena 3D, peças, feixe e escolha de peças com o ponteiro
-  audio/     música e efeitos sintetizados com a Web Audio API
-  ui/        interface em HTML: menu, cards, som e controlos
-  levels/    um ficheiro JSON por nível
-  content/   todo o texto do jogo, um ficheiro por língua
-scripts/
-  solve.js   solver por pesquisa em largura
-tests/       testes com Vitest
-public/      favicon e licenças completas
-```
-
-O motor em `src/engine` não depende do browser. O jogo, os testes e o solver usam o mesmo código para calcular o caminho da luz, por isso o que o solver confirma é o que o jogador vê.
-
-## Editar textos e traduzir
-
-Todo o texto está em [`src/content/pt.json`](src/content/pt.json): frases do menu, nomes dos níveis, factos de cada torre, cartões de cada ano, painel de informações e etiquetas dos botões.
-
-Para traduzir, copia o ficheiro para `en.json` (ou outra língua), traduz os valores sem mudar as chaves e abre o jogo com `?lang=en`. O `npm test` falha se a tradução tiver chaves a mais ou em falta.
-
-## Criar níveis
-
-Cada nível é um ficheiro em `src/levels/`. As direções são `0` norte, `1` este, `2` sul e `3` oeste.
-
-```json
-{
-  "id": "01",
-  "zone": 1,
-  "size": [7, 5],
-  "floor": ["----...", "----...", "-......", ".......", "-......"],
-  "pieces": [
-    { "id": "e1", "type": "emitter", "x": 1, "y": 3, "dir": 1 },
-    {
-      "id": "m1",
-      "type": "mirror",
-      "x": 5,
-      "y": 3,
-      "rot": 1,
-      "editable": true
-    },
-    { "id": "t1", "type": "tower", "x": 5, "y": 0 }
-  ]
-}
-```
-
-No `floor`, `.` é chão e `-` é vazio. Além de `emitter`, `mirror` e `tower`, há `prism`, `block` e `portal` (com `pair` a apontar para o outro portal). Uma torre pode ter `accept` com o lado por onde a luz tem de entrar. Uma peça com `rail: [[x0, y0], [x1, y1]]` desliza em linha reta entre essas duas células, e a posição inicial (`x`, `y`) tem de estar no carril.
-
-Cada nível novo precisa de uma entrada em `levels` no `pt.json`, com o nome, o semestre e um facto por torre. Depois de mudar um nível, corre `npm run solve` para confirmar que tem solução e ver quantas jogadas são precisas.
-
-## Publicação
-
-O jogo está publicado no [Vercel](https://vercel.com), ligado a este repositório: cada push para a `main` gera uma versão nova. O [`vercel.json`](vercel.json) define o build como `npm test && npm run solve && npm run build`, por isso um teste a falhar ou um nível sem solução impedem a publicação. O resultado é a pasta `dist/`.
+Qualquer nível de 1 a 12 funciona com `?nivel=N`. Os atalhos só existem em desenvolvimento. Todo o texto do jogo está em [`src/content/pt.json`](src/content/pt.json), para poder ser editado ou traduzido.
 
 ## Desenvolvimento e créditos
 
 O SINAL foi feito de raiz durante a TDW JAM 2026, a 29 e 30 de outubro de 2026. A equipa criou o conceito, as regras e a progressão, escolheu as bibliotecas, recolheu a informação sobre o curso, reviu os textos, definiu a identidade visual e testou cada versão. O código foi escrito com a ajuda de um assistente de programação com IA generativa, que usámos para acelerar o desenvolvimento.
 
-A geometria 3D é gerada em código, sem modelos externos. A música e os efeitos sonoros são sintetizados no momento, sem ficheiros de áudio.
+Os gráficos são gerados em código, sem modelos nem imagens externas, e a música e os sons são sintetizados enquanto se joga.
 
 | Recurso                                                                                                              | Uso                                                               | Licença                   |
 | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------- |

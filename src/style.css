@@ -205,6 +205,9 @@ html, body {
   z-index: 3;
 }
 
+.hud.finale-on .hud-info,
+.hud.finale-on [data-action="menu"],
+.hud.finale-on .hud-actions,
 .hud.intro-on .hud-info,
 .hud.intro-on [data-action="menu"],
 .hud.intro-on .hud-actions {
@@ -723,7 +726,7 @@ html, body {
   font-size: 1.05rem;
 }
 
-/* Cadeiras do ano como uma lista de módulos: número mono em ciano, nome e uma linha fina. */
+/* Unidades curriculares do ano como uma lista de módulos: número mono em ciano, nome e uma linha fina. */
 .zone-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

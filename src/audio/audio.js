@@ -429,6 +429,13 @@ export function createAudio() {
       if (!ready()) return;
       sweep(now(), 1600, 200, 0.45, 0.2, 'lowpass');
     },
+    // Cena final: um sino por torre, a subir pela escala de ré menor.
+    chime(i) {
+      if (!ready()) return;
+      const scale = [0, 2, 3, 5, 7, 8, 10];
+      const n = 62 + scale[i % 7] + 12 * Math.floor(i / 7);
+      bell(now(), midi(Math.min(n, 98)), 0.045, 2.4);
+    },
     // Mudar de opção no menu: um toque curto e discreto.
     hover() {
       if (!ready()) return;

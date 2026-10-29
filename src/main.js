@@ -6,6 +6,7 @@ import { traceBeams, isSolved } from './engine/beam.js';
 import { createScene } from './render/scene.js';
 import { createBoard, cellToWorld } from './render/board.js';
 import { createBeamView } from './render/beamView.js';
+import { createFinale } from './render/finale.js';
 import { pickPiece, pickGround } from './render/picking.js';
 import { createHud } from './ui/hud.js';
 import { bindInput } from './ui/input.js';
@@ -151,6 +152,32 @@ function refresh({ quiet = false } = {}) {
   }
 }
 
+// Cena final: as torres de todo o jogo desenham um cursor do rato, e a câmara afasta-se até se ver tudo.
+let finale = null;
+async function playFinale() {
+  locked = true;
+  await hud.fade(true);
+  scene.remove(board.root, beam.root);
+  hud.setChrome(false);
+  finale = createFinale(totalTowers, { reduceMotion: view.reduceMotion.matches });
+  finale.onLight((i) => audio.chime(i));
+  scene.add(finale.root);
+  view.setTheme(0x03050b);
+  view.frame(finale.box);
+  view.setBoost(2.4);
+  hud.fade(false);
+  audio.setProgress(3, 4);
+  await finale.done;
+}
+
+function endFinale() {
+  if (!finale) return;
+  scene.remove(finale.root);
+  finale = null;
+  view.setBoost(1);
+  hud.setChrome(true);
+}
+
 async function advance() {
   hud.hideFacts();
   const next = levelDefs[index + 1];
@@ -163,8 +190,10 @@ async function advance() {
     showTip();
     hud.fade(false);
   } else {
+    await playFinale();
     await hud.showEnd(curso.end, totalTowers);
     await hud.fade(true);
+    endFinale();
     load(0);
     locked = false;
     showTip();
@@ -380,15 +409,29 @@ async function openMenu() {
 // Ecrã inicial: o primeiro nível por trás, com a câmara a derivar devagar.
 // Em desenvolvimento, ?nivel=N começa diretamente no nível N.
 // Quem já tinha começado vê "Continuar" e "Recomeçar", como ao voltar ao menu a meio do jogo.
-const startAt = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('nivel')) - 1 : -1;
-const saved = startAt > 0 && startAt < levelDefs.length ? startAt : readProgress();
+const nivelParam = import.meta.env.DEV ? new URLSearchParams(location.search).get('nivel') : null;
+const startAt = nivelParam ? Number(nivelParam) - 1 : -1;
+const saved = startAt >= 0 && startAt < levelDefs.length ? startAt : readProgress();
 load(saved);
 view.setDrift(true);
 // A música do menu fica pronta já; começa a tocar na primeira interação com a página.
 audio.init();
 audio.setMode('menu');
-hud.showIntro(curso.intro, { resume: saved > 0 }).then((choice) => {
+hud.showIntro(curso.intro, { resume: saved > 0 }).then(async (choice) => {
   if (choice === 'restart') load(0);
+  // Em desenvolvimento, ?final salta diretamente para a cena final.
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('final')) {
+    audio.setMode('game');
+    view.setDrift(false);
+    await playFinale();
+    await hud.showEnd(curso.end, totalTowers);
+    await hud.fade(true);
+    endFinale();
+    load(0);
+    locked = false;
+    hud.fade(false);
+    return;
+  }
   audio.setMode('game');
   audio.start();
   audio.setProgress(level.zone, lit.size);
@@ -402,6 +445,11 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   view.update(dt, clock.elapsedTime);
   board.update(dt, clock.elapsedTime);
+  if (finale) {
+    finale.update(dt);
+    const p = finale.progress();
+    view.setBoost(1 + Math.pow(1 - p, 3) * 1.4);
+  }
   beam.update(dt, clock.elapsedTime);
-  renderer.render(scene, camera);
+  view.render();
 });
