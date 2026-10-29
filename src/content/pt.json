@@ -53,6 +53,9 @@
       },
       {
         "title": "Equipa",
+        "text": [
+          "NaN Stop"
+        ],
         "list": [
           "António Amorim · 40240119",
           "Gabriel Paiva · 40240137"
@@ -79,7 +82,7 @@
       }
     ],
     "licenses": "Ler as licenças completas",
-    "footer": "Feito para a TDW JAM 2026"
+    "footer": "NaN Stop · TDW JAM 2026"
   },
   "levels": {
     "01": {
