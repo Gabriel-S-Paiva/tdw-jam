@@ -333,6 +333,8 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, 
       $('.zone-name').textContent = zone.name;
       $('.zone-line').textContent = zone.line;
       list($('.zone-items'), zone.items);
+      // As cadeiras aparecem uma a uma, como as torres a acender.
+      $('.zone-items').querySelectorAll('li').forEach((li, i) => (li.style.animationDelay = `${0.35 + i * 0.06}s`));
       return openCard($('.zone'), $('.zone .card-btn'));
     },
     showEnd(end, towers) {

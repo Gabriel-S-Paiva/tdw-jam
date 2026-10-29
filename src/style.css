@@ -700,21 +700,45 @@ html, body {
   font-size: 1.05rem;
 }
 
+/* Cadeiras do ano como uma lista de módulos: número mono em ciano, nome e uma linha fina. */
 .zone-items {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 560px;
-  margin-bottom: 10px !important;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  width: 100%;
+  margin: 8px 0 14px !important;
+  padding-top: 4px !important;
+  border-top: 1px solid rgba(232, 228, 218, 0.1);
+  text-align: left;
+  counter-reset: uc;
 }
 
 .zone-items li {
-  padding: 6px 12px;
-  border: 1px solid rgba(0, 204, 255, 0.5);
-  border-radius: 999px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(232, 228, 218, 0.08);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  counter-increment: uc;
+  animation: rise 0.5s ease both;
+}
+
+.zone-items li::before {
+  content: counter(uc, decimal-leading-zero);
+  flex: none;
+  font: 500 0.72rem var(--font-mono);
+  letter-spacing: 0.08em;
   color: var(--accent);
-  font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .zone-items { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone-items li { animation-duration: 0.01s; animation-delay: 0s !important; }
 }
 
 .end-line {
