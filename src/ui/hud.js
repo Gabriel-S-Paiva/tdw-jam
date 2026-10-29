@@ -12,7 +12,7 @@ const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 
 const SOUND_FX = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>';
 const SOUND_OFF ='<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6"/><path d="m22 9-5 6"/>';
 
-export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: soundState }) {
+export function createHud(root, { onUndo, onReset, onMenu, onSound, onNavigate, sound: soundState }) {
   const el = document.createElement('div');
   el.className = 'hud';
   el.innerHTML = `
@@ -58,11 +58,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
     <section class="intro" aria-labelledby="intro-title">
       <h1 id="intro-title" class="intro-title"><img class="sinal-logo" src="${sinalUrl}" alt="SINAL" width="1144" height="417" /></h1>
       <div class="intro-lines"></div>
-      <div class="intro-actions">
-        <button type="button" class="card-btn intro-btn"></button>
-        <button type="button" class="card-btn intro-alt" hidden>${esc(ui.restart)}</button>
-        <button type="button" class="card-btn intro-info">${esc(texts.info.button)}</button>
-      </div>
+      <nav class="intro-menu" aria-label="${esc(ui.menuLabel)}"></nav>
       <div class="intro-footer">
         <img class="logo logo-small" src="${logoUrl}" alt="${esc(ui.logoAlt)}" width="1106" height="426" />
         <p class="intro-course"></p>
@@ -216,7 +212,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
     $('.info-close').focus({ preventScroll: true });
   };
   $('.info-close').addEventListener('click', closeInfo);
-  for (const sel of ['.intro-info', '.end-info']) $(sel).addEventListener('click', (e) => openInfo(e.currentTarget));
+  $('.end-info').addEventListener('click', (e) => openInfo(e.currentTarget));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !info.hidden) closeInfo();
   });
@@ -224,8 +220,8 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
   let factTimer = null;
 
   return {
-    // Ecrã inicial. Com `resume`, o botão principal continua o nível atual e aparece "Recomeçar".
-    // Resolve com 'resume' ou 'restart'.
+    // Ecrã inicial com menu de jogo: setas para escolher, Enter para confirmar.
+    // Com `resume` (a meio do jogo) há "Continuar" e "Recomeçar". Resolve com 'resume' ou 'restart'.
     showIntro(intro, { resume = false } = {}) {
       const section = $('.intro');
       const title = $('.intro-title');
@@ -233,20 +229,51 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
       $('.intro-lines').replaceChildren(
         ...intro.lines.map((t, i) => {
           const p = Object.assign(document.createElement('p'), { textContent: t });
-          p.style.animationDelay = `${0.25 + i * 0.3}s`;
+          p.style.animationDelay = `${0.25 + i * 0.25}s`;
           return p;
         }),
       );
-      const btn = $('.intro-btn');
-      const alt = $('.intro-alt');
-      btn.textContent = resume ? ui.continue : intro.button;
-      alt.hidden = !resume;
-      $('.intro-actions').style.animationDelay = `${0.25 + intro.lines.length * 0.3}s`;
+
+      const choices = resume
+        ? [[ui.continue, 'resume'], [ui.restart, 'restart'], [texts.info.button, 'info']]
+        : [[intro.button, 'resume'], [texts.info.button, 'info']];
+      const menu = $('.intro-menu');
+      const items = choices.map(([label, choice], i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'menu-item';
+        b.dataset.choice = choice;
+        b.style.animationDelay = `${0.45 + intro.lines.length * 0.25 + i * 0.08}s`;
+        b.append(make('span', 'menu-gem'), make('span', 'menu-label', label), make('span', 'menu-gem'));
+        return b;
+      });
+      menu.replaceChildren(...items);
+
+      let current = -1;
+      const select = (i, { sound = true, focus = true } = {}) => {
+        i = (i + items.length) % items.length;
+        if (i !== current && sound && current !== -1) onNavigate?.();
+        current = i;
+        items.forEach((b, j) => b.classList.toggle('selected', j === i));
+        if (focus) items[i].focus({ preventScroll: true });
+      };
+      items.forEach((b, i) => {
+        b.addEventListener('pointerenter', () => select(i));
+        b.addEventListener('focus', () => select(i, { focus: false }));
+      });
+      menu.onkeydown = (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          e.stopPropagation();
+          select(current + (e.key === 'ArrowDown' ? 1 : -1));
+        }
+      };
+
       $('.intro-course').textContent = intro.footer;
       // Recomeça as animações de entrada quando se volta ao menu.
       section.classList.remove('out');
       section.hidden = false;
-      for (const n of [title, $('.intro-actions'), $('.intro-footer')]) {
+      for (const n of [title, $('.intro-footer')]) {
         n.style.animation = 'none';
         void n.offsetWidth;
         n.style.animation = '';
@@ -256,14 +283,16 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
         const done = (choice) => {
           section.classList.add('out');
           el.classList.remove('intro-on');
+          menu.onkeydown = null;
           setTimeout(() => {
             if (section.classList.contains('out')) section.hidden = true;
           }, 900);
           resolve(choice);
         };
-        btn.onclick = () => done('resume');
-        alt.onclick = () => done('restart');
-        setTimeout(() => btn.focus({ preventScroll: true }), 100);
+        for (const b of items) {
+          b.onclick = () => (b.dataset.choice === 'info' ? openInfo(b) : done(b.dataset.choice));
+        }
+        setTimeout(() => select(0, { sound: false }), 100);
       });
     },
     setLevel(index, total, caption) {

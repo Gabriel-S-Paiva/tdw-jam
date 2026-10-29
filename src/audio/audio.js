@@ -429,6 +429,11 @@ export function createAudio() {
       if (!ready()) return;
       sweep(now(), 1600, 200, 0.45, 0.2, 'lowpass');
     },
+    // Mudar de opção no menu: um toque curto e discreto.
+    hover() {
+      if (!ready()) return;
+      blip(now(), 1500, 1250, 0.035, 0.045, 'triangle');
+    },
     ui() {
       if (!ready()) return;
       blip(now(), 900, 700, 0.05, 0.08, 'triangle');

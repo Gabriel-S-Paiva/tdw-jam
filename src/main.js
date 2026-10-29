@@ -1,3 +1,4 @@
+import './fonts.js';
 import * as THREE from 'three';
 import { loadLevel } from './engine/level.js';
 import { Session, railReach } from './engine/state.js';
@@ -42,6 +43,7 @@ const hud = createHud(app, {
   onUndo: () => act(() => session.undo(), audio.undo),
   onReset: () => act(() => session.reset(), audio.reset),
   onMenu: () => openMenu(),
+  onNavigate: () => audio.hover(),
   onSound: (kind) => {
     if (kind === 'all') audio.setMuted(!audio.muted);
     else audio.setMusicMuted(!audio.musicMuted);

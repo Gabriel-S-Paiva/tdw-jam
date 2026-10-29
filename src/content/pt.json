@@ -2,6 +2,7 @@
   "lang": "pt-PT",
   "ui": {
     "menu": "Menu inicial",
+    "menuLabel": "Menu principal",
     "undo": "Desfazer (Z)",
     "reset": "Reiniciar (R)",
     "sound": "Som",
@@ -61,7 +62,9 @@
         "title": "Desenvolvimento",
         "text": [
           "O SINAL foi feito de raiz durante a TDW JAM 2026, a 29 e 30 de outubro de 2026.",
-          "Toda a geometria 3D é gerada em código, sem modelos externos. A música e os efeitos sonoros são sintetizados no momento com a Web Audio API, sem ficheiros de áudio. Os níveis foram verificados com um solver próprio, que confirma que cada um tem solução."
+          "A equipa criou o conceito, as regras e a progressão do SINAL, escolheu as bibliotecas, as peças, as zonas, o estilo visual, o som e a acessibilidade. Recolheu a informação sobre o curso nas fontes oficiais, reviu e editou os textos, definiu a identidade visual, do logótipo à cor de destaque, e testou cada versão do jogo, decidindo o que mudar na jogabilidade e na interface.",
+          "Toda a geometria 3D é gerada em código, sem modelos externos. A música e os efeitos sonoros são sintetizados no momento com a Web Audio API, sem ficheiros de áudio. Os níveis foram verificados com um solver próprio, que confirma que cada um tem solução.",
+          "O código foi escrito com a ajuda de um assistente de programação com IA generativa, que usámos para acelerar o desenvolvimento."
         ]
       },
       {
@@ -69,8 +72,9 @@
         "list": [
           "Three.js 0.186: gráficos 3D. Licença MIT, © 2010-2026 three.js authors.",
           "Vite e Vitest: compilação e testes, só no desenvolvimento. Licença MIT, © VoidZero Inc. e contribuidores.",
+          "Assistente de programação com IA generativa, usado durante o desenvolvimento.",
           "Logótipo TDW: Licenciatura em Tecnologias e Desenvolvimento Web, FMAD · UTPORTO.",
-          "Letra: a fonte do sistema de cada dispositivo, sem ficheiros de fontes."
+          "Tipografia: Chakra Petch (© The Chakra Petch Project Authors), IBM Plex Sans e IBM Plex Mono (© IBM Corp.). Licença SIL Open Font License 1.1, incluídas no jogo através do Fontsource."
         ]
       }
     ],
