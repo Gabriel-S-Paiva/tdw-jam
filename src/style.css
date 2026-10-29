@@ -343,9 +343,18 @@ html, body {
 .intro-lines p {
   font-size: clamp(1rem, 2.4vw, 1.3rem);
   letter-spacing: 0.03em;
+  /* Sombra escura em camadas: separa o texto do tabuleiro e do feixe que passam por trás. */
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(5, 7, 12, 0.95),
+    0 0 18px rgba(5, 7, 12, 0.9),
+    0 0 32px rgba(5, 7, 12, 0.8);
 }
 
-.intro-lines p:last-child { color: var(--accent); }
+.intro-lines p:last-child {
+  color: var(--accent);
+  font-weight: 500;
+}
 
 .intro-actions {
   display: flex;
@@ -539,6 +548,75 @@ html, body {
 .card .card-btn:focus-visible {
   background: rgba(0, 204, 255, 0.12);
   box-shadow: 0 0 24px rgba(0, 204, 255, 0.25);
+}
+
+/* Painel de informações: mais largo, com o conteúdo a rolar dentro do painel. */
+.panel-info {
+  width: min(100%, 680px);
+  gap: 18px;
+}
+
+.info-title { font-size: clamp(1.6rem, 4.5vw, 2.4rem); }
+
+.info-body {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  max-height: calc(100vh - 300px);
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 4px 6px 4px 0;
+  text-align: left;
+  line-height: 1.5;
+  scrollbar-color: rgba(0, 204, 255, 0.4) transparent;
+}
+
+.info-body:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.info-section {
+  display: grid;
+  gap: 8px;
+}
+
+.info-section p,
+.info-section h3 { margin: 0; }
+
+.info-list {
+  display: grid;
+  gap: 6px;
+}
+
+.info-list li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.info-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+
+.info-footer {
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

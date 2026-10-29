@@ -1,80 +1,236 @@
 {
+  "lang": "pt-PT",
+  "ui": {
+    "menu": "Menu inicial",
+    "undo": "Desfazer (Z)",
+    "reset": "Reiniciar (R)",
+    "sound": "Som",
+    "soundMusic": "Música de fundo",
+    "soundAll": "Todo o som",
+    "on": "ligado",
+    "off": "desligado",
+    "soundStateAll": "Som: música e efeitos",
+    "soundStateFx": "Som: só efeitos",
+    "soundStateNone": "Som: desligado",
+    "continue": "Continuar",
+    "restart": "Recomeçar",
+    "playAgain": "Jogar de novo",
+    "logoAlt": "TDW"
+  },
   "intro": {
     "title": "SINAL",
     "lines": [
-      "Há mil caminhos à tua frente, e nenhum parece teu.",
+      "Há mil caminhos à tua frente, e nenhum parece teu?",
       "Às vezes, só precisas de um sinal."
     ],
     "button": "Começar",
     "footer": "Licenciatura em Tecnologias e Desenvolvimento Web · FMAD · UTPORTO"
   },
+  "info": {
+    "button": "Informações",
+    "title": "Sobre o jogo",
+    "close": "Fechar",
+    "sections": [
+      {
+        "title": "Objetivo",
+        "text": [
+          "Leva a luz até todas as torres de cada nível. O nível fica resolvido quando as torres estão todas acesas ao mesmo tempo.",
+          "Os 12 níveis seguem os seis semestres da Licenciatura em Tecnologias e Desenvolvimento Web, e cada torre que acendes mostra uma parte do curso."
+        ]
+      },
+      {
+        "title": "Como jogar",
+        "list": [
+          "Clica ou toca numa peça com base redonda para a rodar.",
+          "As peças com base quadrada e setas deslizam: arrasta-as pelo carril ou clica para avançar uma casa.",
+          "Os espelhos refletem a luz por uma das faces. Por trás, travam-na.",
+          "O prisma divide a luz em dois feixes, um para cada lado.",
+          "Um portal envia a luz para o portal do mesmo par, que tem a mesma cor e a mesma forma.",
+          "Uma torre com portão só acende se a luz chegar por esse lado.",
+          "No teclado: setas para escolher a peça, Espaço para a rodar ou deslizar, Z para desfazer e R para reiniciar."
+        ]
+      },
+      {
+        "title": "Equipa",
+        "list": [
+          "António Amorim · 40240119",
+          "Gabriel Paiva · 40240137"
+        ]
+      },
+      {
+        "title": "Desenvolvimento",
+        "text": [
+          "O SINAL foi feito de raiz durante a TDW JAM 2026, a 29 e 30 de outubro de 2026.",
+          "Toda a geometria 3D é gerada em código, sem modelos externos. A música e os efeitos sonoros são sintetizados no momento com a Web Audio API, sem ficheiros de áudio. Os níveis foram verificados com um solver próprio, que confirma que cada um tem solução."
+        ]
+      },
+      {
+        "title": "Bibliotecas e recursos",
+        "list": [
+          "Three.js 0.186: gráficos 3D. Licença MIT, © 2010-2026 three.js authors.",
+          "Vite e Vitest: compilação e testes, só no desenvolvimento. Licença MIT, © VoidZero Inc. e contribuidores.",
+          "Logótipo TDW: Licenciatura em Tecnologias e Desenvolvimento Web, FMAD · UTPORTO.",
+          "Letra: a fonte do sistema de cada dispositivo, sem ficheiros de fontes."
+        ]
+      }
+    ],
+    "licenses": "Ler as licenças completas",
+    "footer": "Feito para a TDW JAM 2026"
+  },
   "levels": {
-    "01": { "caption": "1.º ano · 1.º semestre", "towers": {
-      "t1": "Começas a programar logo no primeiro semestre." } },
-    "02": { "caption": "1.º ano · 1.º semestre", "towers": {
-      "t1": "Aprendes como se constrói uma página na web." } },
-    "03": { "caption": "1.º ano · 2.º semestre", "towers": {
-      "t1": "Desenhas o ecrã de uma aplicação, botão a botão.",
-      "t2": "Crias ambientes virtuais onde se pode entrar e explorar." } },
-    "04": { "caption": "1.º ano · 2.º semestre", "towers": {
-      "t1": "Aprendes a guardar e organizar a informação de um site.",
-      "t2": "No laboratório, juntas tudo num projeto web." } },
-    "05": { "caption": "2.º ano · 1.º semestre", "towers": {
-      "t1": "Constróis a parte de um site que as pessoas veem.",
-      "t2": "Estudas o que torna uma experiência simples e agradável." } },
-    "06": { "caption": "2.º ano · 1.º semestre", "towers": {
-      "t1": "Contas histórias através de jogos e interação.",
-      "t2": "Aprendes a planear e organizar projetos de software.",
-      "t3": "Escolhes uma opção: animação, fotografia, vídeo ou design." } },
-    "07": { "caption": "2.º ano · 2.º semestre", "towers": {
-      "t1": "Constróis o que funciona por trás de um site.",
-      "t2": "Há uma cadeira só para fazer jogos para a web." } },
-    "08": { "caption": "2.º ano · 2.º semestre", "towers": {
-      "t1": "Crias imagens e gráficos com código.",
-      "t2": "Aprendes a guardar muita informação e a achá-la depressa.",
-      "t3": "Testas e afinas sites para que sejam rápidos." } },
-    "09": { "caption": "3.º ano · 1.º semestre", "towers": {
-      "t1": "Crias aplicações para telemóvel.",
-      "t2": "Aplicas inteligência artificial ao que constróis." } },
-    "10": { "caption": "3.º ano · 1.º semestre", "towers": {
-      "t1": "Dás movimento a interfaces e plataformas digitais.",
-      "t2": "Aprendes a proteger sites e lojas online.",
-      "t3": "Pões as tuas aplicações a funcionar na nuvem." } },
-    "11": { "caption": "3.º ano · 2.º semestre", "towers": {
-      "t1": "No último semestre escolhes: estágio ou projeto.",
-      "t2": "Num estágio, aprendes por dentro de uma empresa." } },
-    "12": { "caption": "3.º ano · 2.º semestre", "towers": {
-      "t1": "Num projeto, crias algo teu do início ao fim.",
-      "t2": "São três anos, seis semestres, a construir para a web.",
-      "t3": "E o próximo sinal? Quem o envia és tu." } }
+    "01": {
+      "name": "Despertar",
+      "caption": "1.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Começas a programar logo no primeiro semestre."
+      }
+    },
+    "02": {
+      "name": "Desenvolvimento",
+      "caption": "1.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Aprendes a construir páginas web."
+      }
+    },
+    "03": {
+      "name": "Dois caminhos",
+      "caption": "1.º ano · 2.º semestre",
+      "towers": {
+        "t1": "Desenhas os ecrãs e os botões de uma aplicação.",
+        "t2": "Crias ambientes virtuais interativos."
+      }
+    },
+    "04": {
+      "name": "Encruzilhada",
+      "caption": "1.º ano · 2.º semestre",
+      "towers": {
+        "t1": "Aprendes a guardar e organizar a informação de um site.",
+        "t2": "No Laboratório Web aplicas o que aprendeste num projeto."
+      }
+    },
+    "05": {
+      "name": "Bifurcação",
+      "caption": "2.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Constróis a parte de um site que as pessoas veem.",
+        "t2": "Estudas como tornar um site fácil de usar."
+      }
+    },
+    "06": {
+      "name": "Leque",
+      "caption": "2.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Aprendes a contar histórias com jogos.",
+        "t2": "Aprendes a planear projetos de software.",
+        "t3": "Há opções de animação, fotografia, vídeo e design."
+      }
+    },
+    "07": {
+      "name": "Passagem",
+      "caption": "2.º ano · 2.º semestre",
+      "towers": {
+        "t1": "Programas o lado de um site que não se vê.",
+        "t2": "Há uma cadeira só para fazer jogos para a web."
+      }
+    },
+    "08": {
+      "name": "Atalho",
+      "caption": "2.º ano · 2.º semestre",
+      "towers": {
+        "t1": "Crias imagens e gráficos com código.",
+        "t2": "Aprendes a guardar muita informação e a achá-la depressa.",
+        "t3": "Testas os teus sites e tornas-os mais rápidos."
+      }
+    },
+    "09": {
+      "name": "Deslize",
+      "caption": "3.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Crias aplicações para telemóvel.",
+        "t2": "Usas inteligência artificial nos teus projetos."
+      }
+    },
+    "10": {
+      "name": "Engrenagem",
+      "caption": "3.º ano · 1.º semestre",
+      "towers": {
+        "t1": "Animas interfaces e plataformas digitais.",
+        "t2": "Aprendes a proteger sites e lojas online.",
+        "t3": "Pões as tuas aplicações a funcionar na nuvem."
+      }
+    },
+    "11": {
+      "name": "Rumo",
+      "caption": "3.º ano · 2.º semestre",
+      "towers": {
+        "t1": "No último semestre escolhes entre estágio e projeto.",
+        "t2": "No estágio, trabalhas numa empresa."
+      }
+    },
+    "12": {
+      "name": "Sinal",
+      "caption": "3.º ano · 2.º semestre",
+      "towers": {
+        "t1": "No projeto, desenvolves uma ideia tua do início ao fim.",
+        "t2": "São três anos a construir para a web.",
+        "t3": "No fim, estás preparado para criar produtos digitais."
+      }
+    }
   },
   "zones": {
     "1": {
       "title": "1.º ano",
       "name": "Estrutura",
-      "line": "Aprendeste as bases: como tudo se constrói.",
-      "items": ["Introdução à Programação", "Tecnologias Web", "Design de Comunicação", "Tecnologias e Sistemas IoT", "Interfaces e Design para Aplicações", "Ambientes Virtuais Interativos", "Gestão de Dados para a Web", "Laboratório Web I"]
+      "line": "Aprendeste as bases da programação e do design.",
+      "items": [
+        "Introdução à Programação",
+        "Tecnologias Web",
+        "Design de Comunicação",
+        "Tecnologias e Sistemas IoT",
+        "Interfaces e Design para Aplicações",
+        "Ambientes Virtuais Interativos",
+        "Gestão de Dados para a Web",
+        "Laboratório Web I"
+      ]
     },
     "2": {
       "title": "2.º ano",
       "name": "Forma",
-      "line": "Deste forma ao que constróis.",
-      "items": ["Desenvolvimento Web Front-End", "Design de Interação e Experiência do Utilizador", "Gamificação e Narrativas Interativas", "Engenharia de Software", "Desenvolvimento Web Back-End", "Desenvolvimento de Jogos para a Web", "Computação Gráfica", "Bases de Dados", "Testes e Performance Web"]
+      "line": "Aprendeste a fazer sites completos e jogos para a web.",
+      "items": [
+        "Desenvolvimento Web Front-End",
+        "Design de Interação e Experiência do Utilizador",
+        "Gamificação e Narrativas Interativas",
+        "Engenharia de Software",
+        "Desenvolvimento Web Back-End",
+        "Desenvolvimento de Jogos para a Web",
+        "Computação Gráfica",
+        "Bases de Dados",
+        "Testes e Performance Web"
+      ]
     },
     "3": {
       "title": "3.º ano",
       "name": "Movimento",
-      "line": "Puseste tudo em movimento.",
-      "items": ["Computação Móvel e Ubíqua", "Inteligência Artificial", "Motion Design para Plataformas Digitais", "Negócio Eletrónico e Cibersegurança", "Serviços e Interfaces para a Cloud", "Estágio ou Projeto"]
+      "line": "Trabalhaste com inteligência artificial, aplicações móveis e a nuvem, e acabaste com um estágio ou um projeto.",
+      "items": [
+        "Computação Móvel e Ubíqua",
+        "Inteligência Artificial",
+        "Motion Design para Plataformas Digitais",
+        "Negócio Eletrónico e Cibersegurança",
+        "Serviços e Interfaces para a Cloud",
+        "Estágio ou Projeto"
+      ]
     }
   },
   "end": {
     "line": "Tudo o que acendeste, alguém o construiu.",
     "sub": "Daqui a três anos, podes ser tu.",
+    "count": "Acendeste {n} torres. Cada uma é uma parte do curso.",
     "course": "Licenciatura em Tecnologias e Desenvolvimento Web",
     "school": "FMAD · UTPORTO",
     "details": "180 ECTS · 6 semestres · Vila do Conde",
     "link": "https://www.esmad.ipp.pt/ensino/licenciatura/1284",
-    "linkLabel": "Saber mais sobre o curso"
+    "linkLabel": "Ver a página do curso"
   }
 }

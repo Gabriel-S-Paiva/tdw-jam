@@ -1,7 +1,6 @@
 {
   "id": "01",
   "zone": 1,
-  "name": "Despertar",
   "size": [7, 5],
   "floor": [
     "----...",

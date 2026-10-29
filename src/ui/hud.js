@@ -2,6 +2,11 @@
 // factos do curso, cartões entre anos e ecrã final.
 import logoUrl from '../assets/tdw-logo.svg';
 import sinalUrl from '../assets/sinal-logo.svg';
+import texts, { format } from '../content/index.js';
+
+const ui = texts.ui;
+// Os textos vêm de ficheiros de tradução: escapam-se antes de entrar no HTML.
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>';
 const SOUND_FX = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>';
@@ -17,22 +22,22 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
         <span class="hud-level"></span>
       </div>
       <div class="hud-right">
-      <button type="button" class="hud-btn" data-action="menu" aria-label="Menu inicial" title="Menu inicial">
+      <button type="button" class="hud-btn" data-action="menu" aria-label="${esc(ui.menu)}" title="${esc(ui.menu)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
       </button>
       <div class="sound">
         <button type="button" class="hud-btn hud-sound" aria-haspopup="true" aria-expanded="false" aria-controls="sound-menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
         </button>
-        <div id="sound-menu" class="sound-menu" role="group" aria-label="Som">
+        <div id="sound-menu" class="sound-menu" role="group" aria-label="${esc(ui.sound)}">
           <button type="button" class="sound-opt" data-kind="music">
             <span class="switch" aria-hidden="true"></span>
-            <span class="sound-label">Música de fundo</span>
+            <span class="sound-label">${esc(ui.soundMusic)}</span>
             <span class="sound-state"></span>
           </button>
           <button type="button" class="sound-opt" data-kind="all">
             <span class="switch" aria-hidden="true"></span>
-            <span class="sound-label">Todo o som</span>
+            <span class="sound-label">${esc(ui.soundAll)}</span>
             <span class="sound-state"></span>
           </button>
         </div>
@@ -40,14 +45,14 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
       </div>
     </div>
     <div class="hud-actions">
-      <button type="button" class="hud-btn" data-action="undo" aria-label="Desfazer (Z)" title="Desfazer (Z)">
+      <button type="button" class="hud-btn" data-action="undo" aria-label="${esc(ui.undo)}" title="${esc(ui.undo)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
       </button>
-      <button type="button" class="hud-btn" data-action="reset" aria-label="Reiniciar (R)" title="Reiniciar (R)">
+      <button type="button" class="hud-btn" data-action="reset" aria-label="${esc(ui.reset)}" title="${esc(ui.reset)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
     </div>
-    <img class="logo hud-logo" src="${logoUrl}" alt="TDW" width="1106" height="426" />
+    <img class="logo hud-logo" src="${logoUrl}" alt="${esc(ui.logoAlt)}" width="1106" height="426" />
     <div class="facts" aria-live="polite"></div>
     <div class="veil"></div>
     <section class="intro" aria-labelledby="intro-title">
@@ -55,10 +60,11 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
       <div class="intro-lines"></div>
       <div class="intro-actions">
         <button type="button" class="card-btn intro-btn"></button>
-        <button type="button" class="card-btn intro-alt" hidden>Recomeçar</button>
+        <button type="button" class="card-btn intro-alt" hidden>${esc(ui.restart)}</button>
+        <button type="button" class="card-btn intro-info">${esc(texts.info.button)}</button>
       </div>
       <div class="intro-footer">
-        <img class="logo logo-small" src="${logoUrl}" alt="TDW" width="1106" height="426" />
+        <img class="logo logo-small" src="${logoUrl}" alt="${esc(ui.logoAlt)}" width="1106" height="426" />
         <p class="intro-course"></p>
       </div>
     </section>
@@ -68,7 +74,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
         <p class="eyebrow done-caption"></p>
         <h2 id="done-title" class="panel-title done-title"></h2>
         <ul class="done-facts"></ul>
-        <button type="button" class="card-btn">Continuar</button>
+        <button type="button" class="card-btn">${esc(ui.continue)}</button>
       </div>
     </section>
     <section class="card zone" hidden role="dialog" aria-modal="true" aria-labelledby="zone-title">
@@ -78,7 +84,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
         <h2 id="zone-title" class="panel-title zone-name"></h2>
         <p class="zone-line"></p>
         <ul class="zone-items"></ul>
-        <button type="button" class="card-btn">Continuar</button>
+        <button type="button" class="card-btn">${esc(ui.continue)}</button>
       </div>
     </section>
     <section class="card end" hidden role="dialog" aria-modal="true" aria-labelledby="end-line">
@@ -87,13 +93,26 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
         <p id="end-line" class="end-line"></p>
         <p class="end-sub"></p>
         <p class="end-count"></p>
-        <img class="logo logo-end" src="${logoUrl}" alt="TDW" width="1106" height="426" />
+        <img class="logo logo-end" src="${logoUrl}" alt="${esc(ui.logoAlt)}" width="1106" height="426" />
         <h2 class="end-course"></h2>
         <p class="end-school"></p>
         <p class="end-details"></p>
         <div class="end-actions">
           <a class="card-btn end-link" target="_blank" rel="noopener"></a>
-          <button type="button" class="card-btn end-again">Jogar de novo</button>
+          <button type="button" class="card-btn end-again">${esc(ui.playAgain)}</button>
+          <button type="button" class="card-btn end-info">${esc(texts.info.button)}</button>
+        </div>
+      </div>
+    </section>
+    <section class="card info" hidden role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <div class="panel panel-info">
+        <span class="gem" aria-hidden="true"></span>
+        <h2 id="info-title" class="panel-title info-title">${esc(texts.info.title)}</h2>
+        <div class="info-body" tabindex="0"></div>
+        <p class="info-footer">${esc(texts.info.footer)}</p>
+        <div class="info-actions">
+          <a class="card-btn info-licenses" href="${import.meta.env.BASE_URL}licencas.txt" target="_blank" rel="noopener">${esc(texts.info.licenses)}</a>
+          <button type="button" class="card-btn info-close">${esc(texts.info.close)}</button>
         </div>
       </div>
     </section>
@@ -112,13 +131,13 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
   const soundWrap = $('.sound');
   function renderSound({ music, all }) {
     sound.querySelector('svg').innerHTML = !all ? SOUND_OFF : !music ? SOUND_FX : SOUND_ON;
-    const summary = !all ? 'sem som' : !music ? 'só efeitos' : 'música e efeitos';
-    sound.setAttribute('aria-label', `Som: ${summary}`);
-    sound.title = `Som: ${summary}`;
+    const summary = !all ? ui.soundStateNone : !music ? ui.soundStateFx : ui.soundStateAll;
+    sound.setAttribute('aria-label', summary);
+    sound.title = summary;
     for (const opt of el.querySelectorAll('.sound-opt')) {
       const on = opt.dataset.kind === 'all' ? all : music;
       opt.setAttribute('aria-pressed', String(on));
-      opt.querySelector('.sound-state').textContent = on ? 'ligado' : 'desligado';
+      opt.querySelector('.sound-state').textContent = on ? ui.on : ui.off;
       opt.classList.toggle('dim', opt.dataset.kind === 'music' && !all);
     }
   }
@@ -167,6 +186,41 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
       };
     });
 
+  // Painel de informações: objetivo, como jogar, equipa, desenvolvimento e créditos.
+  const info = $('.info');
+  const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text ?? '' });
+  $('.info-body').replaceChildren(
+    ...texts.info.sections.map((sec) => {
+      const box = make('section', 'info-section');
+      box.append(make('h3', 'eyebrow', sec.title));
+      for (const t of sec.text ?? []) box.append(make('p', '', t));
+      if (sec.list) {
+        const ul = make('ul', 'info-list');
+        ul.append(...sec.list.map((t) => make('li', '', t)));
+        box.append(ul);
+      }
+      return box;
+    }),
+  );
+  let infoOpener = null;
+  const closeInfo = () => {
+    info.classList.remove('on');
+    info.hidden = true;
+    infoOpener?.focus({ preventScroll: true });
+  };
+  const openInfo = (opener) => {
+    infoOpener = opener;
+    info.hidden = false;
+    $('.info-body').scrollTop = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => info.classList.add('on')));
+    $('.info-close').focus({ preventScroll: true });
+  };
+  $('.info-close').addEventListener('click', closeInfo);
+  for (const sel of ['.intro-info', '.end-info']) $(sel).addEventListener('click', (e) => openInfo(e.currentTarget));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !info.hidden) closeInfo();
+  });
+
   let factTimer = null;
 
   return {
@@ -185,7 +239,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
       );
       const btn = $('.intro-btn');
       const alt = $('.intro-alt');
-      btn.textContent = resume ? 'Continuar' : intro.button;
+      btn.textContent = resume ? ui.continue : intro.button;
       alt.hidden = !resume;
       $('.intro-actions').style.animationDelay = `${0.25 + intro.lines.length * 0.3}s`;
       $('.intro-course').textContent = intro.footer;
@@ -255,7 +309,7 @@ export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: sound
     showEnd(end, towers) {
       $('.end-line').textContent = end.line;
       $('.end-sub').textContent = end.sub;
-      $('.end-count').textContent = `Acendeste ${towers} torres. Cada uma é uma parte do curso.`;
+      $('.end-count').textContent = format(end.count, { n: towers });
       $('.end-course').textContent = end.course;
       $('.end-school').textContent = end.school;
       $('.end-details').textContent = end.details;

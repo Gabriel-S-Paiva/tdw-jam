@@ -9,7 +9,7 @@ import { pickPiece, pickGround } from './render/picking.js';
 import { createHud } from './ui/hud.js';
 import { bindInput } from './ui/input.js';
 import { createAudio } from './audio/audio.js';
-import curso from './content/curso.json';
+import curso from './content/index.js';
 
 const levelDefs = Object.entries(import.meta.glob('./levels/*.json', { eager: true, import: 'default' }))
   .sort(([a], [b]) => a.localeCompare(b))
@@ -112,7 +112,7 @@ function refresh({ quiet = false } = {}) {
       hud.hideFacts();
       await hud.showLevelDone({
         caption: content().caption,
-        name: level.name,
+        name: content().name ?? level.name,
         facts: level.towers.map((t) => content().towers[t.id]).filter(Boolean),
       });
       advance();

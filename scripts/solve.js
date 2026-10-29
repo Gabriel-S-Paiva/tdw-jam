@@ -11,6 +11,8 @@ import { traceBeams, isSolved } from '../src/engine/beam.js';
 const MAX_STATES = 2_000_000;
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../src/levels');
+// Os nomes dos níveis estão no ficheiro de texto, junto dos factos.
+const names = JSON.parse(readFileSync(join(dir, '../content/pt.json'), 'utf8')).levels;
 const only = process.argv.slice(2);
 const files = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
@@ -67,7 +69,7 @@ for (const f of files) {
     continue;
   }
   const r = solve(level);
-  const label = `${level.id} "${level.name}"`;
+  const label = `${level.id} "${names[level.id]?.name ?? '?'}"`;
   const stats = `${r.states} estados${r.capped ? ' (limite)' : ''}, ${r.solved} resolvem, ${r.paths} caminho(s)`;
   if (r.moves === null) {
     console.log(`✗ ${label}: sem solução (${stats})`);
