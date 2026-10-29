@@ -41,6 +41,7 @@ const soundState = () => ({ all: !audio.muted, music: !audio.musicMuted });
 const hud = createHud(app, {
   onUndo: () => act(() => session.undo(), audio.undo),
   onReset: () => act(() => session.reset(), audio.reset),
+  onMenu: () => openMenu(),
   onSound: (kind) => {
     if (kind === 'all') audio.setMuted(!audio.muted);
     else audio.setMusicMuted(!audio.musicMuted);
@@ -103,6 +104,8 @@ function refresh({ quiet = false } = {}) {
   if (isSolved(level, result) && !quiet) {
     locked = true;
     board.setFocus(null);
+    board.setHover(null);
+    canvas.style.cursor = '';
     audio.solved();
     // Deixa ver a última torre a acender e abre o resumo do nível; avança só quando o jogador quiser.
     setTimeout(async () => {
@@ -198,23 +201,26 @@ function moveSelection([vx, vy]) {
   if (best) selected = best;
 }
 
+// No toque o alcance é maior: o dedo é menos preciso que o rato.
+const pick = (x, y, type) => pickPiece(camera, canvas, board.pickables(), x, y, type === 'touch' ? 0.95 : 0.75);
+
 const usePointer = () => {
   keyboardMode = false;
   board.setFocus(null);
 };
 
 bindInput(canvas, {
-  tap(x, y) {
+  tap(x, y, type) {
     usePointer();
-    const id = pickPiece(camera, canvas, board.hitBoxes, x, y);
+    const id = pick(x, y, type);
     if (id) {
       selected = id;
       activate(id);
     }
   },
-  press(x, y) {
+  press(x, y, type) {
     if (locked) return false;
-    const id = pickPiece(camera, canvas, board.hitBoxes, x, y);
+    const id = pick(x, y, type);
     if (!id || !level.byId.get(id).rail) return false;
     drag = { id, index: session.state.pos[id], reach: [session.state.pos[id], ...railReach(level, session.state, id)] };
     return true;
@@ -252,7 +258,9 @@ bindInput(canvas, {
     act(() => session.move(id, target), audio.slide);
   },
   hover(x, y) {
-    canvas.style.cursor = !locked && pickPiece(camera, canvas, board.hitBoxes, x, y) ? 'pointer' : '';
+    const id = locked || x == null ? null : pick(x, y, 'mouse');
+    board.setHover(id);
+    canvas.style.cursor = id ? 'pointer' : '';
   },
   move(v) {
     if (locked) return;
@@ -270,13 +278,36 @@ bindInput(canvas, {
   reset: () => act(() => session.reset(), audio.reset),
 });
 
+// Voltar ao menu inicial a meio do jogo: "Continuar" retoma o nível, "Recomeçar" volta ao primeiro.
+async function openMenu() {
+  if (locked) return;
+  locked = true;
+  board.setFocus(null);
+  board.setHover(null);
+  hud.hideFacts();
+  view.setDrift(true);
+  audio.setMode('menu');
+  const choice = await hud.showIntro(curso.intro, { resume: true });
+  audio.setMode('game');
+  if (choice === 'restart') {
+    await hud.fade(true);
+    load(0);
+    hud.fade(false);
+  }
+  view.setDrift(false);
+  locked = false;
+}
+
 // Ecrã inicial: o primeiro nível por trás, com a câmara a derivar devagar.
 // Em desenvolvimento, ?nivel=N começa diretamente no nível N.
 const startAt = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('nivel')) - 1 : -1;
 load(startAt > 0 && startAt < levelDefs.length ? startAt : 0);
 view.setDrift(true);
+// A música do menu fica pronta já; começa a tocar na primeira interação com a página.
+audio.init();
+audio.setMode('menu');
 hud.showIntro(curso.intro).then(() => {
-  audio.init();
+  audio.setMode('game');
   audio.start();
   audio.setProgress(level.zone, lit.size);
   view.setDrift(false);

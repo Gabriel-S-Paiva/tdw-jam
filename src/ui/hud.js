@@ -1,12 +1,13 @@
 // Interface em DOM por cima do canvas: ecrã inicial, semestre e nível, desfazer, reiniciar, som,
 // factos do curso, cartões entre anos e ecrã final.
 import logoUrl from '../assets/tdw-logo.svg';
+import sinalUrl from '../assets/sinal-logo.svg';
 
 const SOUND_ON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>';
 const SOUND_FX = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>';
 const SOUND_OFF ='<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m17 9 5 6"/><path d="m22 9-5 6"/>';
 
-export function createHud(root, { onUndo, onReset, onSound, sound: soundState }) {
+export function createHud(root, { onUndo, onReset, onMenu, onSound, sound: soundState }) {
   const el = document.createElement('div');
   el.className = 'hud';
   el.innerHTML = `
@@ -15,6 +16,10 @@ export function createHud(root, { onUndo, onReset, onSound, sound: soundState })
         <span class="hud-caption"></span>
         <span class="hud-level"></span>
       </div>
+      <div class="hud-right">
+      <button type="button" class="hud-btn" data-action="menu" aria-label="Menu inicial" title="Menu inicial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+      </button>
       <div class="sound">
         <button type="button" class="hud-btn hud-sound" aria-haspopup="true" aria-expanded="false" aria-controls="sound-menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
@@ -32,6 +37,7 @@ export function createHud(root, { onUndo, onReset, onSound, sound: soundState })
           </button>
         </div>
       </div>
+      </div>
     </div>
     <div class="hud-actions">
       <button type="button" class="hud-btn" data-action="undo" aria-label="Desfazer (Z)" title="Desfazer (Z)">
@@ -41,12 +47,16 @@ export function createHud(root, { onUndo, onReset, onSound, sound: soundState })
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
     </div>
+    <img class="logo hud-logo" src="${logoUrl}" alt="TDW" width="1106" height="426" />
     <div class="facts" aria-live="polite"></div>
     <div class="veil"></div>
     <section class="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title" class="intro-title"></h1>
+      <h1 id="intro-title" class="intro-title"><img class="sinal-logo" src="${sinalUrl}" alt="SINAL" width="1144" height="417" /></h1>
       <div class="intro-lines"></div>
-      <button type="button" class="card-btn intro-btn"></button>
+      <div class="intro-actions">
+        <button type="button" class="card-btn intro-btn"></button>
+        <button type="button" class="card-btn intro-alt" hidden>Recomeçar</button>
+      </div>
       <div class="intro-footer">
         <img class="logo logo-small" src="${logoUrl}" alt="TDW" width="1106" height="426" />
         <p class="intro-course"></p>
@@ -96,6 +106,7 @@ export function createHud(root, { onUndo, onReset, onSound, sound: soundState })
   const sound = $('.hud-sound');
   $('[data-action="undo"]').addEventListener('click', onUndo);
   $('[data-action="reset"]').addEventListener('click', onReset);
+  $('[data-action="menu"]').addEventListener('click', onMenu);
 
   // Menu de som: abre ao passar o rato; no toque e no teclado, abre e fecha ao carregar no botão.
   const soundWrap = $('.sound');
@@ -159,28 +170,45 @@ export function createHud(root, { onUndo, onReset, onSound, sound: soundState })
   let factTimer = null;
 
   return {
-    showIntro(intro) {
+    // Ecrã inicial. Com `resume`, o botão principal continua o nível atual e aparece "Recomeçar".
+    // Resolve com 'resume' ou 'restart'.
+    showIntro(intro, { resume = false } = {}) {
       const section = $('.intro');
-      $('.intro-title').textContent = intro.title;
+      const title = $('.intro-title');
+      title.querySelector('img').alt = intro.title;
       $('.intro-lines').replaceChildren(
         ...intro.lines.map((t, i) => {
           const p = Object.assign(document.createElement('p'), { textContent: t });
-          p.style.animationDelay = `${0.8 + i * 1.1}s`;
+          p.style.animationDelay = `${0.25 + i * 0.3}s`;
           return p;
         }),
       );
       const btn = $('.intro-btn');
-      btn.textContent = intro.button;
-      btn.style.animationDelay = `${0.8 + intro.lines.length * 1.1}s`;
+      const alt = $('.intro-alt');
+      btn.textContent = resume ? 'Continuar' : intro.button;
+      alt.hidden = !resume;
+      $('.intro-actions').style.animationDelay = `${0.25 + intro.lines.length * 0.3}s`;
       $('.intro-course').textContent = intro.footer;
+      // Recomeça as animações de entrada quando se volta ao menu.
+      section.classList.remove('out');
+      section.hidden = false;
+      for (const n of [title, $('.intro-actions'), $('.intro-footer')]) {
+        n.style.animation = 'none';
+        void n.offsetWidth;
+        n.style.animation = '';
+      }
       el.classList.add('intro-on');
       return new Promise((resolve) => {
-        btn.onclick = () => {
+        const done = (choice) => {
           section.classList.add('out');
           el.classList.remove('intro-on');
-          setTimeout(() => (section.hidden = true), 1200);
-          resolve();
+          setTimeout(() => {
+            if (section.classList.contains('out')) section.hidden = true;
+          }, 900);
+          resolve(choice);
         };
+        btn.onclick = () => done('resume');
+        alt.onclick = () => done('restart');
         setTimeout(() => btn.focus({ preventScroll: true }), 100);
       });
     },

@@ -2,11 +2,10 @@
   "intro": {
     "title": "SINAL",
     "lines": [
-      "Acabaste o secundário.",
       "Há mil caminhos à tua frente, e nenhum parece teu.",
       "Às vezes, só precisas de um sinal."
     ],
-    "button": "Seguir o sinal",
+    "button": "Começar",
     "footer": "Licenciatura em Tecnologias e Desenvolvimento Web · FMAD · UTPORTO"
   },
   "levels": {

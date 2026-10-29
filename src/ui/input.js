@@ -8,7 +8,8 @@ export function bindInput(canvas, actions) {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    down = { x: e.clientX, y: e.clientY, id: e.pointerId, dragging: actions.press(e.clientX, e.clientY), moved: false };
+    const dragging = actions.press(e.clientX, e.clientY, e.pointerType);
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId, type: e.pointerType, dragging, moved: false };
     if (down.dragging) canvas.setPointerCapture(e.pointerId);
   });
 
@@ -26,11 +27,12 @@ export function bindInput(canvas, actions) {
     const d = down;
     down = null;
     if (d.dragging && d.moved) actions.release(cancelled);
-    else if (!cancelled && !d.moved) actions.tap(e.clientX, e.clientY);
+    else if (!cancelled && !d.moved) actions.tap(e.clientX, e.clientY, d.type);
     else if (d.dragging) actions.release(true);
   };
   canvas.addEventListener('pointerup', (e) => finish(e, false));
   canvas.addEventListener('pointercancel', (e) => finish(e, true));
+  canvas.addEventListener('pointerleave', () => actions.hover(null, null));
 
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) {

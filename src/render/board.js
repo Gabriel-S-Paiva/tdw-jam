@@ -72,8 +72,8 @@ const geo = {
   rail: new THREE.BoxGeometry(1, 0.03, 0.16),
   railCap: new THREE.BoxGeometry(0.22, 0.06, 0.22),
   focus: new THREE.RingGeometry(0.5, 0.57, 48),
+  hover: new THREE.RingGeometry(0.46, 0.5, 48),
   wave: new THREE.RingGeometry(0.9, 1, 64),
-  hit: new THREE.BoxGeometry(1, 1.2, 1),
 };
 
 const squarePlinth = () => {
@@ -273,7 +273,6 @@ function buildRail(level, piece) {
 export function createBoard(level, initial) {
   const root = new THREE.Group();
   const views = new Map();
-  const hitBoxes = [];
 
   const edges = new THREE.EdgesGeometry(geo.tile);
   for (let y = 0; y < level.height; y++) {
@@ -288,7 +287,6 @@ export function createBoard(level, initial) {
   }
 
   const pairs = [...new Set(level.pieces.filter((p) => p.type === 'portal').map((p) => [p.id, p.pair].sort().join()))];
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   for (const piece of level.pieces) {
     let view;
     if (piece.type === 'mirror') view = buildMirror(piece);
@@ -309,13 +307,6 @@ export function createBoard(level, initial) {
     root.add(view);
     views.set(piece.id, view);
     if (piece.rail) root.add(buildRail(level, piece));
-    if (piece.editable) {
-      const hb = new THREE.Mesh(geo.hit, hitMat);
-      hb.position.y = 0.6;
-      hb.userData.pieceId = piece.id;
-      view.add(hb);
-      hitBoxes.push(hb);
-    }
   }
 
   const focus = new THREE.Mesh(geo.focus, materials.focus);
@@ -324,6 +315,14 @@ export function createBoard(level, initial) {
   focus.visible = false;
   root.add(focus);
   let focusId = null;
+
+  // Anel mais fino e mais ténue: mostra a peça que o ponteiro vai apanhar.
+  const hover = new THREE.Mesh(geo.hover, materials.hover);
+  hover.rotation.x = -Math.PI / 2;
+  hover.renderOrder = 9;
+  hover.visible = false;
+  root.add(hover);
+  let hoverId = null;
 
   const waves = [];
 
@@ -361,6 +360,20 @@ export function createBoard(level, initial) {
   function setFocus(id) {
     focusId = id && views.has(id) ? id : null;
     focus.visible = !!focusId;
+  }
+
+  function setHover(id) {
+    hoverId = id && views.has(id) && id !== focusId ? id : null;
+    hover.visible = !!hoverId;
+  }
+
+  // Centro visível de cada peça editável, para escolher pelo ecrã a mais próxima do ponteiro.
+  const editableIds = level.pieces.filter((p) => p.editable).map((p) => p.id);
+  function pickables() {
+    return editableIds.map((id) => {
+      const v = views.get(id);
+      return { id, x: v.position.x, y: 0.35, z: v.position.z };
+    });
   }
 
   // O momento de acender uma torre: clarão no cristal e uma onda de luz pelo chão.
@@ -408,6 +421,10 @@ export function createBoard(level, initial) {
         waves.splice(i, 1);
       }
     }
+    if (hoverId) {
+      const v = views.get(hoverId);
+      hover.position.set(v.position.x, 0.03, v.position.z);
+    }
     if (focusId) {
       const v = views.get(focusId);
       focus.position.set(v.position.x, 0.03, v.position.z);
@@ -415,5 +432,5 @@ export function createBoard(level, initial) {
     }
   }
 
-  return { root, box, hitBoxes, setState, preview, setFocus, flash, update };
+  return { root, box, pickables, setState, preview, setFocus, setHover, flash, update };
 }

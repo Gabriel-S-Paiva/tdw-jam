@@ -2,11 +2,14 @@
   --bg: #05070c;
   --fg: #e8e4da;
   --muted: #8a8f9c;
-  --accent: #ffc46b;
+  --accent: #00ccff;
   --focus: #ffffff;
 }
 
 * { box-sizing: border-box; }
+
+/* Os estilos de componentes não podem mostrar o que está escondido. */
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -71,7 +74,7 @@ html, body {
   margin-top: 8px;
   padding: 8px;
   background: rgba(14, 17, 24, 0.95);
-  border: 1px solid rgba(255, 196, 107, 0.22);
+  border: 1px solid rgba(0, 204, 255, 0.22);
   border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   opacity: 0;
@@ -160,7 +163,7 @@ html, body {
 }
 
 .sound-opt[aria-pressed="true"] .switch {
-  background: rgba(255, 179, 71, 0.25);
+  background: rgba(0, 204, 255, 0.25);
   border-color: var(--accent);
 }
 
@@ -169,10 +172,37 @@ html, body {
   transform: translateX(16px);
 }
 
-.hud-top,
-.hud-actions { transition: opacity 0.8s ease; }
+.hud-right {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
 
-.hud.intro-on .hud-top,
+.hud-right > .hud-btn { pointer-events: auto; }
+
+/* Logótipo discreto no canto inferior esquerdo durante o jogo. */
+.hud-logo {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: clamp(52px, 6vw, 76px);
+  opacity: 0.35;
+}
+
+.hud-top,
+.hud-actions,
+.hud-logo { transition: opacity 0.6s ease; }
+
+.hud.intro-on .hud-logo { opacity: 0; }
+
+/* No ecrã inicial só o botão de som fica visível, por cima do menu. */
+.hud-top {
+  position: relative;
+  z-index: 3;
+}
+
+.hud.intro-on .hud-info,
+.hud.intro-on [data-action="menu"],
 .hud.intro-on .hud-actions {
   opacity: 0;
   visibility: hidden;
@@ -244,8 +274,8 @@ html, body {
   font-size: clamp(1rem, 2.3vw, 1.4rem);
   line-height: 1.35;
   letter-spacing: 0.02em;
-  color: #fff6e6;
-  text-shadow: 0 0 18px rgba(255, 179, 71, 0.55), 0 1px 3px rgba(0, 0, 0, 0.95);
+  color: #eefbff;
+  text-shadow: 0 0 18px rgba(0, 204, 255, 0.55), 0 1px 3px rgba(0, 0, 0, 0.95);
   opacity: 0;
   transition: opacity 0.8s ease, transform 0.8s ease;
 }
@@ -268,8 +298,10 @@ html, body {
   text-align: center;
   background: radial-gradient(ellipse at center, rgba(5, 7, 12, 0.6), rgba(5, 7, 12, 0.88) 70%);
   pointer-events: auto;
-  transition: opacity 1.2s ease;
+  transition: opacity 0.8s ease;
 }
+
+.intro[hidden] { display: none; }
 
 .intro.out {
   opacity: 0;
@@ -277,14 +309,23 @@ html, body {
 }
 
 .intro-title {
-  margin: 0 0 12px;
-  font-size: clamp(3.5rem, 13vw, 8rem);
-  font-weight: 200;
-  letter-spacing: 0.45em;
-  margin-right: -0.45em;
-  color: #fff6e6;
-  text-shadow: 0 0 40px rgba(255, 179, 71, 0.6);
-  animation: rise 2s ease both;
+  margin: 0 0 18px;
+  line-height: 0;
+  animation: rise 0.9s ease both;
+}
+
+/* Logótipo SINAL: gradiente de luz fria e um brilho ciano que respira devagar, como um sinal. */
+.sinal-logo {
+  display: block;
+  width: clamp(240px, 44vw, 600px);
+  height: auto;
+  filter: drop-shadow(0 0 10px rgba(0, 204, 255, 0.55)) drop-shadow(0 0 34px rgba(0, 204, 255, 0.3));
+  animation: pulse 4s ease-in-out 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 204, 255, 0.55)) drop-shadow(0 0 34px rgba(0, 204, 255, 0.3)); }
+  50% { filter: drop-shadow(0 0 14px rgba(0, 204, 255, 0.8)) drop-shadow(0 0 60px rgba(0, 204, 255, 0.45)); }
 }
 
 .intro-lines {
@@ -294,9 +335,9 @@ html, body {
 }
 
 .intro-lines p,
-.intro-btn {
+.intro-actions {
   margin: 0;
-  animation: rise 1.2s ease both;
+  animation: rise 0.6s ease both;
 }
 
 .intro-lines p {
@@ -306,7 +347,15 @@ html, body {
 
 .intro-lines p:last-child { color: var(--accent); }
 
-.intro-btn { margin-top: 18px; }
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.intro-alt { color: var(--muted); }
 
 .intro-footer {
   position: absolute;
@@ -316,7 +365,7 @@ html, body {
   display: grid;
   justify-items: center;
   gap: 10px;
-  animation: rise 1.4s ease 0.4s both;
+  animation: rise 0.8s ease 0.3s both;
 }
 
 .intro-course {
@@ -345,7 +394,8 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-title, .intro-lines p, .intro-btn, .intro-footer { animation-duration: 0.01s; }
+  .intro-title, .intro-lines p, .intro-actions, .intro-footer { animation-duration: 0.01s; animation-delay: 0s !important; }
+  .sinal-logo { animation: none; }
 }
 
 .card {
@@ -382,14 +432,14 @@ html, body {
   padding: 40px clamp(20px, 5vw, 44px) 30px;
   text-align: center;
   background:
-    linear-gradient(180deg, rgba(255, 196, 107, 0.06), transparent 40%),
+    linear-gradient(180deg, rgba(0, 204, 255, 0.06), transparent 40%),
     linear-gradient(180deg, rgba(22, 26, 36, 0.94), rgba(9, 11, 17, 0.96));
-  border: 1px solid rgba(255, 196, 107, 0.22);
+  border: 1px solid rgba(0, 204, 255, 0.22);
   border-radius: 6px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.04),
     0 30px 80px rgba(0, 0, 0, 0.6),
-    0 0 70px rgba(255, 179, 71, 0.07);
+    0 0 70px rgba(0, 204, 255, 0.07);
   transform: translateY(14px) scale(0.98);
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -403,8 +453,8 @@ html, body {
   left: 8%;
   right: 8%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #ffb347 20%, #fff6e6 50%, #ffb347 80%, transparent);
-  box-shadow: 0 0 14px rgba(255, 179, 71, 0.9), 0 0 32px rgba(255, 179, 71, 0.45);
+  background: linear-gradient(90deg, transparent, #00ccff 20%, #eefbff 50%, #00ccff 80%, transparent);
+  box-shadow: 0 0 14px rgba(0, 204, 255, 0.9), 0 0 32px rgba(0, 204, 255, 0.45);
   transform: scaleX(0);
   transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s;
 }
@@ -417,9 +467,9 @@ html, body {
   left: 50%;
   width: 16px;
   height: 16px;
-  background: linear-gradient(135deg, #fff6e6, #ffb347);
+  background: linear-gradient(135deg, #eefbff, #00ccff);
   transform: translateX(-50%) rotate(45deg) scale(0);
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.95), 0 0 42px rgba(255, 179, 71, 0.5);
+  box-shadow: 0 0 18px rgba(0, 204, 255, 0.95), 0 0 42px rgba(0, 204, 255, 0.5);
   transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.6s;
 }
 
@@ -437,8 +487,8 @@ html, body {
   font-weight: 200;
   letter-spacing: 0.14em;
   margin-right: -0.14em !important;
-  color: #fff6e6;
-  text-shadow: 0 0 28px rgba(255, 179, 71, 0.35);
+  color: #eefbff;
+  text-shadow: 0 0 28px rgba(0, 204, 255, 0.35);
 }
 
 .done-facts {
@@ -467,9 +517,9 @@ html, body {
   width: 9px;
   height: 9px;
   justify-self: center;
-  background: #ffc46b;
+  background: #00ccff;
   transform: rotate(45deg) translateY(-1px);
-  box-shadow: 0 0 10px rgba(255, 179, 71, 0.9);
+  box-shadow: 0 0 10px rgba(0, 204, 255, 0.9);
 }
 
 .card-btn {
@@ -482,13 +532,13 @@ html, body {
 }
 
 .card .card-btn {
-  border-color: rgba(255, 196, 107, 0.55);
+  border-color: rgba(0, 204, 255, 0.55);
 }
 
 .card .card-btn:hover,
 .card .card-btn:focus-visible {
-  background: rgba(255, 179, 71, 0.12);
-  box-shadow: 0 0 24px rgba(255, 179, 71, 0.25);
+  background: rgba(0, 204, 255, 0.12);
+  box-shadow: 0 0 24px rgba(0, 204, 255, 0.25);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -512,7 +562,7 @@ html, body {
 
 .zone-items li {
   padding: 6px 12px;
-  border: 1px solid rgba(255, 196, 107, 0.5);
+  border: 1px solid rgba(0, 204, 255, 0.5);
   border-radius: 999px;
   color: var(--accent);
   font-size: 0.9rem;

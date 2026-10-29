@@ -11,6 +11,22 @@ const CHORDS = [
   [48, 52, 55, 60],
 ];
 const TEMPO = { 1: 72, 2: 80, 3: 92 };
+
+// Música do ecrã inicial: mais lenta, sem percussão; Dm – B♭ – Gm – A, com sinos por cima.
+const MENU_CHORDS = [
+  [50, 53, 57, 64],
+  [46, 53, 58, 62],
+  [43, 50, 55, 58],
+  [45, 52, 57, 61],
+];
+const MENU_TEMPO = 60;
+// Melodia de sinos ao longo dos quatro compassos (semicolcheia → nota MIDI).
+const MENU_MELODY = {
+  0: 81, 4: 77, 8: 74, 12: 76,
+  16: 77, 22: 74, 26: 70,
+  32: 79, 36: 74, 40: 70, 44: 74,
+  48: 76, 52: 73, 56: 69,
+};
 // Percussão grave (16 semicolcheias por compasso): 2 = forte, 1 = fraco.
 const DRUMS = [2, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0];
 
@@ -42,6 +58,8 @@ export function createAudio() {
   let muted = readOff('sinal-som');
   let musicMuted = readOff('sinal-musica');
   let zone = 1;
+  let mode = 'menu';
+  let melody;
   let step = 0;
   let nextTime = 0;
   let chord = 0;
@@ -156,8 +174,17 @@ export function createAudio() {
       return o;
     });
 
+    melody = gainNode(0, musicBus);
+
+    // Os browsers só deixam tocar depois de uma interação: o primeiro clique, toque ou tecla desbloqueia.
+    const unlock = () => {
+      if (ctx.state !== 'running' && !document.hidden) ctx.resume();
+    };
+    for (const ev of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(ev, unlock, true);
+
     nextTime = ctx.currentTime + 0.1;
     timer = setInterval(schedule, 25);
+    applyLayers();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) ctx.suspend();
       else ctx.resume();
@@ -165,7 +192,7 @@ export function createAudio() {
   }
 
   function stepDuration() {
-    return 60 / TEMPO[zone] / 4;
+    return 60 / (mode === 'menu' ? MENU_TEMPO : TEMPO[zone]) / 4;
   }
 
   function schedule() {
@@ -179,11 +206,16 @@ export function createAudio() {
 
   function playStep(s, t) {
     const inBar = s % 16;
+    const chords = mode === 'menu' ? MENU_CHORDS : CHORDS;
     if (inBar === 0) {
-      chord = Math.floor(s / 16) % CHORDS.length;
-      const notes = CHORDS[chord];
+      chord = Math.floor(s / 16) % chords.length;
+      const notes = chords[chord];
       strings.forEach((pair, i) => pair.forEach((o) => o.frequency.setTargetAtTime(midi(notes[i]), t, 0.25)));
       choir.forEach((o, i) => o.frequency.setTargetAtTime(midi(notes[i + 1] + 12), t, 0.4));
+    }
+    if (mode === 'menu') {
+      if (MENU_MELODY[s]) bell(t, midi(MENU_MELODY[s]), 0.05, 4.5, melody);
+      return;
     }
     const hit = DRUMS[inBar];
     if (hit) drum(t, hit === 2 ? 1 : 0.45, layers[0]);
@@ -248,11 +280,11 @@ export function createAudio() {
     o.stop(t + 0.4);
   }
 
-  function bell(t, freq, vel, decay = 2.6) {
+  function bell(t, freq, vel, decay = 2.6, dest = sfxBus) {
     for (const [ratio, amp] of [[1, 1], [2.76, 0.4], [5.4, 0.18], [8.93, 0.08]]) {
       const o = ctx.createOscillator();
       o.frequency.value = freq * ratio;
-      const g = gainNode(0, sfxBus);
+      const g = gainNode(0, dest);
       o.connect(g);
       env(g, t, vel * amp, 0.003, decay / ratio ** 0.4);
       o.start(t);
@@ -304,6 +336,13 @@ export function createAudio() {
   function applyLayers() {
     if (!ctx) return;
     const t = ctx.currentTime;
+    if (mode === 'menu') {
+      // Menu: só cordas, coro e a melodia de sinos.
+      [0, 0.5, 0.45, 0].forEach((v, i) => layers[i].gain.setTargetAtTime(v, t, 1.2));
+      melody.gain.setTargetAtTime(1, t, 1.2);
+      return;
+    }
+    melody.gain.setTargetAtTime(0, t, 0.6);
     const n = t < swellUntil ? 4 : layerCount;
     const levels = [0.55, 0.7, 0.55, 0.35];
     layers.forEach((g, i) => g.gain.setTargetAtTime(i < n ? levels[i] : 0, t, 0.8));
@@ -335,11 +374,20 @@ export function createAudio() {
       applyLayers();
     },
 
+    // 'menu' no ecrã inicial, 'game' durante os níveis; a troca faz-se com um cruzamento suave.
+    setMode(m) {
+      mode = m;
+      applyLayers();
+    },
     start() {
-      if (!ready()) return;
-      const t = now();
-      boom(t, 0.7);
-      [62, 69, 74].forEach((n, i) => bell(t + 0.15 + i * 0.12, midi(n), 0.07, 3.5));
+      if (!ctx) return;
+      const play = () => {
+        const t = now();
+        boom(t, 0.7);
+        [62, 69, 74].forEach((n, i) => bell(t + 0.15 + i * 0.12, midi(n), 0.07, 3.5));
+      };
+      if (ready()) play();
+      else ctx.resume().then(play);
     },
     rotate(rot = 0) {
       if (!ready()) return;

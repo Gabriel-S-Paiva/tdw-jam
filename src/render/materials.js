@@ -26,6 +26,7 @@ export const materials = {
     color: COLORS.amber, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false,
   }),
   focus: new THREE.MeshBasicMaterial({ color: COLORS.focus, transparent: true, opacity: 0.9, depthTest: false }),
+  hover: new THREE.MeshBasicMaterial({ color: COLORS.focus, transparent: true, opacity: 0.45, depthTest: false }),
   prismCrystal: new THREE.MeshStandardMaterial({
     color: 0xe6f0ff, roughness: 0.1, metalness: 0.1, emissive: 0x7fa8d8, emissiveIntensity: 0.8,
     transparent: true, opacity: 0.85, flatShading: true,
